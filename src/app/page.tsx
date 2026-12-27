@@ -1,10 +1,26 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 
 const field = "w-full rounded-xl border border-[#d9cfc1] bg-[#faf7f2] px-4 py-2.5 text-sm text-[#102a43] placeholder:text-[#829ab1] focus:border-[#0b66a3] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0b66a3]/20 transition";
 const blueBtn = "rounded-xl bg-[#0b66a3] px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#084c7a] active:scale-[0.99] transition cursor-pointer";
+
+function speakAsGenie(text: string, enabled: boolean) {
+  if (!enabled || typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  const clean = text.replace(/[*#_`~>]/g, "").replace(/₹/g, "rupees ").replace(/\s+/g, " ").trim();
+  if (!clean) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(clean);
+  const voices = window.speechSynthesis.getVoices();
+  const preferred = voices.find((v) => /neerja|heera|priya|aditi|raveena|zira|samantha|victoria|female|google uk english female|google हिन्दी/i.test(v.name))
+    || voices.find((v) => /en-IN/i.test(v.lang))
+    || voices.find((v) => /en/i.test(v.lang));
+  if (preferred) utter.voice = preferred;
+  utter.pitch = 1.15;
+  utter.rate = 1.02;
+  window.speechSynthesis.speak(utter);
+}
 
 function BlueEmblem({ size = 42 }: { size?: number }) {
   return (
@@ -50,6 +66,63 @@ type DishItem = {
 };
 
 const MENU_ITEMS: DishItem[] = [
+  // Starters
+  {
+    name: "Chargrilled Paneer Tikka",
+    subtitle: "Tandoori cottage cheese skewers & mint chutney",
+    category: "Starters",
+    veg: true,
+    stars: 5,
+    eta: "20 mins",
+    price: "₹240",
+    prompt: "Order smoky paneer tikka",
+    img: "/food/paneer-tikka.png",
+  },
+  {
+    name: "Crispy Tandoori Momos",
+    subtitle: "Char-roasted dumplings tossed in spicy tikka marinade",
+    category: "Starters",
+    veg: true,
+    stars: 5,
+    eta: "18 mins",
+    price: "₹170",
+    prompt: "Find me crispy veg momos or starters under Rs 200",
+    img: "/food/tandoori-momos.jpg",
+  },
+  {
+    name: "Crispy Gobi Manchurian",
+    subtitle: "Wok-tossed cauliflower florets in garlic soy glaze",
+    category: "Starters",
+    veg: true,
+    stars: 4,
+    eta: "19 mins",
+    price: "₹185",
+    prompt: "Order crispy gobi manchurian starter",
+    img: "/food/gobi-manchurian.jpg",
+  },
+  {
+    name: "Hara Bhara Kebab",
+    subtitle: "Spinach, green peas & roasted cashew patties",
+    category: "Starters",
+    veg: true,
+    stars: 5,
+    eta: "20 mins",
+    price: "₹210",
+    prompt: "Get me hara bhara kebab starter",
+    img: "/food/hara-bhara-kebab.jpg",
+  },
+  {
+    name: "Spicy Chicken 65",
+    subtitle: "Curry-leaf tempered Hyderabadi crispy chicken bites",
+    category: "Starters",
+    veg: false,
+    stars: 5,
+    eta: "21 mins",
+    price: "₹250",
+    prompt: "Order spicy chicken 65 starter",
+    img: "/food/chicken-65.jpg",
+  },
+  // Biryani & Mains
   {
     name: "Paneer Dum Biryani",
     subtitle: "Saffron basmati, roasted cashews & fresh mint",
@@ -60,39 +133,6 @@ const MENU_ITEMS: DishItem[] = [
     price: "₹280",
     prompt: "Find me paneer dum biryani under Rs 300",
     img: "/food/paneer-biriyani.png",
-  },
-  {
-    name: "Chargrilled Paneer Tikka",
-    subtitle: "Tandoori cottage cheese skewers & mint chutney",
-    category: "Curries & Starters",
-    veg: true,
-    stars: 5,
-    eta: "20 mins",
-    price: "₹240",
-    prompt: "Order smoky paneer tikka",
-    img: "/food/paneer-tikka.png",
-  },
-  {
-    name: "Kadai Paneer & Roti",
-    subtitle: "Cottage cheese & bell peppers in tangy kadai gravy",
-    category: "Curries & Starters",
-    veg: true,
-    stars: 5,
-    eta: "24 mins",
-    price: "₹260",
-    prompt: "Find me kadai paneer under Rs 300",
-    img: "/food/kadai-paneer.jpg",
-  },
-  {
-    name: "Creamy Palak Paneer",
-    subtitle: "Velvety spiced spinach gravy with soft paneer",
-    category: "Curries & Starters",
-    veg: true,
-    stars: 4,
-    eta: "22 mins",
-    price: "₹250",
-    prompt: "Order palak paneer",
-    img: "/food/palak-paneer.jpg",
   },
   {
     name: "Hyderabadi Chicken Biryani",
@@ -128,9 +168,32 @@ const MENU_ITEMS: DishItem[] = [
     img: "/food/mutton-biriyani.png",
   },
   {
+    name: "Kadai Paneer & Roti",
+    subtitle: "Cottage cheese & bell peppers in tangy kadai gravy",
+    category: "Curries",
+    veg: true,
+    stars: 5,
+    eta: "24 mins",
+    price: "₹260",
+    prompt: "Find me kadai paneer under Rs 300",
+    img: "/food/kadai-paneer.jpg",
+  },
+  {
+    name: "Creamy Palak Paneer",
+    subtitle: "Velvety spiced spinach gravy with soft paneer",
+    category: "Curries",
+    veg: true,
+    stars: 4,
+    eta: "22 mins",
+    price: "₹250",
+    prompt: "Order palak paneer",
+    img: "/food/palak-paneer.jpg",
+  },
+  // Rolls & South Indian
+  {
     name: "Crispy Masala Dosa",
     subtitle: "Golden rice crepe with spiced potato, sambar & chutney",
-    category: "South Indian",
+    category: "Rolls & Dosa",
     veg: true,
     stars: 5,
     eta: "18 mins",
@@ -141,7 +204,7 @@ const MENU_ITEMS: DishItem[] = [
   {
     name: "Creamy Shawarma Roll",
     subtitle: "Charred spiced chicken, garlic toum & warm wrap",
-    category: "Rolls & Snacks",
+    category: "Rolls & Dosa",
     veg: false,
     stars: 4,
     eta: "18 mins",
@@ -152,7 +215,7 @@ const MENU_ITEMS: DishItem[] = [
   {
     name: "Punjabi Samosa Platter",
     subtitle: "Crisp spiced potato pastry with tamarind & mint chutney",
-    category: "Rolls & Snacks",
+    category: "Starters",
     veg: true,
     stars: 4,
     eta: "15 mins",
@@ -160,6 +223,7 @@ const MENU_ITEMS: DishItem[] = [
     prompt: "Order hot samosa snacks",
     img: "/food/samosa.jpg",
   },
+  // Desserts
   {
     name: "Warm Gulab Jamun",
     subtitle: "Cardamom-rose syrup khoya dumplings",
@@ -172,17 +236,51 @@ const MENU_ITEMS: DishItem[] = [
     img: "/food/gulab-jamun.png",
   },
   {
-    name: "Saffron Rasgulla & Rabdi",
-    subtitle: "Chilled cottage cheese dumplings in saffron thickened milk",
+    name: "Royal Saffron Rasmalai",
+    subtitle: "Soft paneer discs soaked in pistachio saffron milk",
     category: "Desserts",
     veg: true,
     stars: 5,
     eta: "16 mins",
     price: "₹170",
-    prompt: "Order rasgulla or rasmalai dessert",
-    img: "/food/rasgulla-rabdi.jpg",
+    prompt: "Order saffron rasmalai dessert",
+    img: "/food/rasmalai.jpg",
+  },
+  {
+    name: "Matka Kesar Pista Kulfi",
+    subtitle: "Slow-reduced clay-pot cardamom & pistachio ice cream",
+    category: "Desserts",
+    veg: true,
+    stars: 5,
+    eta: "15 mins",
+    price: "₹130",
+    prompt: "Get me kesar pista kulfi for dessert",
+    img: "/food/kulfi.jpg",
+  },
+  {
+    name: "Crisp Jalebi with Rabdi",
+    subtitle: "Warm saffron spirals paired with chilled thickened rabdi",
+    category: "Desserts",
+    veg: true,
+    stars: 5,
+    eta: "18 mins",
+    price: "₹165",
+    prompt: "Order hot jalebi with rabdi dessert",
+    img: "/food/jalebi-rabri.jpg",
+  },
+  {
+    name: "Fudge Brownie Sundae",
+    subtitle: "Warm dark chocolate brownie with vanilla bean scoop",
+    category: "Desserts",
+    veg: true,
+    stars: 5,
+    eta: "20 mins",
+    price: "₹195",
+    prompt: "Order chocolate brownie dessert",
+    img: "/food/brownie.jpg",
   },
 ];
+
 function StarRow({ count }: { count: number }) {
   return (
     <span className="inline-flex items-center gap-0.5 text-xs tracking-tight" aria-label={`${count} out of 5 stars`}>
@@ -220,7 +318,6 @@ function CoverAndAuth({ onToken }: { onToken: (t: string) => void }) {
 
   return (
     <div className="min-h-screen bg-[#f5f0e6] text-[#102a43]">
-      {/* Top Editorial Navigation */}
       <nav className="max-w-6xl mx-auto px-5 py-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <BlueEmblem size={42} />
@@ -236,20 +333,19 @@ function CoverAndAuth({ onToken }: { onToken: (t: string) => void }) {
         </div>
       </nav>
 
-      {/* Royal Blue & Warm Beige Cover Banner (Reference #3 + #4) */}
       <section id="cover" className="max-w-6xl mx-auto px-4 pt-2 pb-8">
         <div className="rounded-[28px] bg-gradient-to-br from-[#0b66a3] via-[#084c7a] to-[#053557] text-white p-7 md:p-11 shadow-xl shadow-[#084c7a]/20 grid lg:grid-cols-[1.15fr_0.85fr] gap-8 items-center relative overflow-hidden">
           <div className="space-y-5 z-10">
             <div className="inline-flex items-center gap-3 rounded-full bg-white/10 border border-white/20 pr-4 pl-1.5 py-1.5">
               <HostessPortrait size={44} />
-              <span className="text-xs font-semibold text-[#f5f0e6]">Hello! I am Genie — your personal food assistant</span>
+              <span className="text-xs font-semibold text-[#f5f0e6]">Hello! I am Genie — your voice & chat food assistant</span>
             </div>
             <div>
               <p className="font-serif italic text-xl md:text-2xl text-[#f5b942]">Authentic & Safe</p>
               <h1 className="text-3xl md:text-5xl font-black tracking-tight uppercase leading-[1.08] mt-1">HOMEMADE & ROYAL FEASTS</h1>
             </div>
             <p className="text-xs md:text-sm text-[#d9e2ec] max-w-lg leading-relaxed">
-              Order from curated restaurants across 6 cities with code-enforced diet, allergy, and budget protection over Streamable MCP.
+              Order starters, biryanis, and royal desserts with live voice responses and code-enforced diet, allergy, and budget protection.
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
               <a href="#start-order" className="rounded-lg bg-[#f5f0e6] px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-[#084c7a] hover:bg-white transition">Start Ordering</a>
@@ -257,7 +353,6 @@ function CoverAndAuth({ onToken }: { onToken: (t: string) => void }) {
             </div>
           </div>
 
-          {/* Decorative Framed Food Showcase (Reference #3) */}
           <div className="z-10 mx-auto w-full max-w-sm">
             <div className="rounded-2xl border-4 border-[#f5b942]/80 bg-[#f5f0e6] p-2.5 shadow-2xl">
               <div className="relative rounded-xl overflow-hidden aspect-[4/3] bg-[#084c7a]">
@@ -275,7 +370,6 @@ function CoverAndAuth({ onToken }: { onToken: (t: string) => void }) {
         </div>
       </section>
 
-      {/* Editorial Beige Menu Showcase + Account Card (Reference #1 + #2) */}
       <section id="menu-preview" className="max-w-6xl mx-auto px-4 pb-12 grid lg:grid-cols-[1.2fr_0.8fr] gap-8 items-start">
         <div className="space-y-4">
           <div className="flex items-end justify-between border-b border-[#dfd7c8] pb-3">
@@ -283,11 +377,11 @@ function CoverAndAuth({ onToken }: { onToken: (t: string) => void }) {
               <h2 className="text-2xl font-serif font-bold text-[#0b66a3]">signature <span className="font-sans font-light text-[#486581]">menu</span></h2>
               <div className="h-0.5 w-12 bg-[#0b66a3] mt-1" />
             </div>
-            <span className="text-xs font-semibold text-[#486581]">Allergy & Diet Guarded</span>
+            <span className="text-xs font-semibold text-[#486581]">Starters • Mains • Desserts</span>
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4">
-            {MENU_ITEMS.slice(0, 4).map((item) => (
+            {[MENU_ITEMS[0], MENU_ITEMS[5], MENU_ITEMS[14], MENU_ITEMS[15]].map((item) => (
               <div key={item.name} className="rounded-2xl bg-[#faf7f2] border border-[#e3dcd0] overflow-hidden shadow-xs">
                 <div className="h-36 w-full bg-[#dce6f0] overflow-hidden">
                   <img src={item.img} alt={item.name} className="h-full w-full object-cover" />
@@ -305,13 +399,12 @@ function CoverAndAuth({ onToken }: { onToken: (t: string) => void }) {
           </div>
         </div>
 
-        {/* Account / Login Card on Warm Beige */}
         <form id="start-order" onSubmit={submit} className="rounded-[24px] bg-white border border-[#dfd7c8] p-7 shadow-lg shadow-[#102a43]/5 space-y-4">
           <div className="flex items-center gap-3">
             <HostessPortrait size={54} />
             <div>
               <h2 className="text-lg font-extrabold text-[#102a43]">{mode === "signup" ? "Create Your Food Profile" : "Welcome Back"}</h2>
-              <p className="text-xs text-[#627d98]">Sign in to chat with Genie & order live</p>
+              <p className="text-xs text-[#627d98]">Sign in to chat & talk with Genie live</p>
             </div>
           </div>
           <div className="grid grid-cols-2 rounded-xl bg-[#f5f0e6] p-1 text-xs font-bold">
@@ -352,21 +445,42 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
   const headers = { authorization: `Bearer ${token}` };
   const [input, setInput] = useState("");
   const [activeCat, setActiveCat] = useState("All");
+  const [voiceOn, setVoiceOn] = useState(true);
   const [cart, setCart] = useState<Cart>({ items: [], total: 0 });
   const [transport] = useState(() => new DefaultChatTransport({ api: "/api/chat", headers }));
   const { messages, sendMessage, status, error } = useChat({ transport });
+  const spokenIdRef = useRef<string>("");
 
   const toolSteps = messages.flatMap((m) => m.parts).filter((p) => "state" in p && p.state === "output-available").length;
   useEffect(() => {
     fetch("/api/cart", { headers }).then((r) => (r.ok ? r.json() : null)).then((c) => c && setCart(c));
   }, [toolSteps, status]);
 
+  // Preload browser voices & speak Genie replies in a girl voice when finished
+  useEffect(() => {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.getVoices();
+    }
+  }, []);
+
+  useEffect(() => {
+    if (status !== "ready" || !voiceOn) return;
+    const lastAssistant = [...messages].reverse().find((m) => m.role !== "user");
+    if (!lastAssistant || lastAssistant.id === spokenIdRef.current) return;
+    const text = lastAssistant.parts.filter((p) => p.type === "text").map((p) => (p as { text: string }).text).join(" ");
+    if (text.trim()) {
+      spokenIdRef.current = lastAssistant.id;
+      speakAsGenie(text, true);
+    }
+  }, [messages, status, voiceOn]);
+
   const busy = status !== "ready" && status !== "error";
   const visibleItems = activeCat === "All" ? MENU_ITEMS : MENU_ITEMS.filter((d) => d.category === activeCat);
 
+  const greetingText = "Hello! I am Genie, your personal food concierge at Twiggy Genie! Tell me what you are craving, or tap any starter, biryani, or dessert above.";
+
   return (
     <div className="min-h-screen bg-[#f5f0e6] text-[#102a43]">
-      {/* Top Warm Beige & Ocean Blue Header */}
       <header className="sticky top-0 z-20 bg-[#faf7f2]/95 backdrop-blur-md border-b border-[#dfd7c8]">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -374,17 +488,31 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-base font-extrabold tracking-tight text-[#084c7a]">TWIGGY <span className="text-[#0b66a3]">GENIE</span></h1>
-                <span className="rounded-full bg-[#e6f2fa] border border-[#b6daf2] px-2.5 py-0.5 text-[10px] font-bold text-[#0b66a3]">● MCP Guardrails ON</span>
+                <span className="rounded-full bg-[#e6f2fa] border border-[#b6daf2] px-2.5 py-0.5 text-[10px] font-bold text-[#0b66a3]">● Voice & Guardrails ON</span>
               </div>
               <p className="text-[11px] text-[#627d98]">Blue & Beige Culinary Edition</p>
             </div>
           </div>
-          <button onClick={logout} className="rounded-xl border border-[#d9cfc1] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#334e68] hover:bg-[#e6f2fa] hover:text-[#0b66a3] transition cursor-pointer">Log out</button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                const next = !voiceOn;
+                setVoiceOn(next);
+                if (next) speakAsGenie("Hello! Genie voice is on.", true);
+                else if (typeof window !== "undefined") window.speechSynthesis.cancel();
+              }}
+              className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition cursor-pointer ${voiceOn ? "border-[#0b66a3] bg-[#e6f2fa] text-[#084c7a]" : "border-[#d9cfc1] bg-white text-[#627d98]"}`}
+            >
+              {voiceOn ? "🔊 Genie Voice: ON" : "🔇 Voice: OFF"}
+            </button>
+            <button onClick={() => { if (typeof window !== "undefined") window.speechSynthesis.cancel(); logout(); }} className="rounded-xl border border-[#d9cfc1] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#334e68] hover:bg-[#e6f2fa] hover:text-[#0b66a3] transition cursor-pointer">Log out</button>
+          </div>
         </div>
       </header>
 
       <main className="max-w-6xl mx-auto p-4 md:p-6 space-y-6">
-        {/* Royal Blue Hero Cover Banner with Smiling Genie Hostess (Reference #3 + #4) */}
+        {/* Royal Blue Hero Cover Banner with Smiling Genie Hostess */}
         <section className="rounded-[26px] bg-gradient-to-r from-[#084c7a] via-[#0b66a3] to-[#1375b8] p-5 md:p-7 text-white shadow-lg shadow-[#084c7a]/15">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
             <div className="flex items-center gap-4">
@@ -392,29 +520,38 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
               <div className="space-y-1">
                 <span className="inline-block rounded-full bg-white/15 px-3 py-0.5 text-[11px] font-bold text-[#fde047]">Hello! Welcome to Twiggy Genie</span>
                 <h2 className="text-xl md:text-2xl font-extrabold leading-tight">What are you eating today?</h2>
-                <p className="text-xs text-[#d9e2ec] max-w-xl">Tap any dish card from our beige menu below or ask me for spicy dishes, budget meals, and desserts—verified safely for your allergies.</p>
+                <p className="text-xs text-[#d9e2ec] max-w-xl">Tap any starter, biryani, or dessert card below — I will reply in chat and speak my answer out loud!</p>
               </div>
             </div>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => sendMessage({ text: "Order something spicy under Rs 300 that arrives in 30 minutes" })}
-              className="shrink-0 rounded-xl bg-[#f5f0e6] px-4 py-2.5 text-xs font-extrabold text-[#084c7a] shadow-sm hover:bg-white transition cursor-pointer"
-            >
-              ✨ Curate Meal Under ₹300
-            </button>
+            <div className="flex flex-wrap gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => speakAsGenie(greetingText, true)}
+                className="rounded-xl border border-white/50 bg-white/10 px-4 py-2.5 text-xs font-bold text-white hover:bg-white/20 transition cursor-pointer"
+              >
+                🔊 Hear Genie Say Hello
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => sendMessage({ text: "Order something spicy under Rs 300 that arrives in 30 minutes" })}
+                className="rounded-xl bg-[#f5f0e6] px-4 py-2.5 text-xs font-extrabold text-[#084c7a] shadow-sm hover:bg-white transition cursor-pointer"
+              >
+                ✨ Curate Meal Under ₹300
+              </button>
+            </div>
           </div>
         </section>
 
-        {/* Editorial Warm Beige Menu Grid in Blue Shades (Reference #1 + #2) */}
+        {/* Editorial Warm Beige Menu Grid with Starters, Mains & Desserts */}
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#dfd7c8] pb-3">
             <div>
-              <h3 className="text-xl font-serif font-bold text-[#0b66a3]">curated <span className="font-sans font-normal text-[#486581]">menu</span></h3>
+              <h3 className="text-xl font-serif font-bold text-[#0b66a3]">curated <span className="font-sans font-normal text-[#486581]">menu ({visibleItems.length})</span></h3>
               <div className="h-0.5 w-10 bg-[#0b66a3] mt-1" />
             </div>
             <div className="flex flex-wrap gap-2">
-              {["All", "Biryani", "Curries & Starters", "South Indian", "Rolls & Snacks", "Desserts"].map((cat) => (
+              {["All", "Starters", "Biryani", "Curries", "Rolls & Dosa", "Desserts"].map((cat) => (
                 <button
                   key={cat}
                   type="button"
@@ -465,27 +602,30 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
           </div>
         </section>
 
-        {/* Genie Assistant Chat + Blue & Beige Plate Panel */}
+        {/* Genie Voice + Text Assistant & Live Plate */}
         <div className="grid gap-6 lg:grid-cols-[1fr_340px] items-start">
           <section className="rounded-[24px] bg-[#faf7f2] border border-[#dfd7c8] p-4 md:p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b border-[#e3dcd0] pb-3">
               <div className="flex items-center gap-3">
                 <HostessPortrait size={44} />
                 <div>
-                  <h3 className="text-sm font-extrabold text-[#102a43]">Genie Food Assistant</h3>
-                  <p className="text-[11px] text-[#627d98]">Smart insights, allergy checks & live cart preview</p>
+                  <h3 className="text-sm font-extrabold text-[#102a43]">Genie Voice & Chat Assistant</h3>
+                  <p className="text-[11px] text-[#627d98]">Speaks every reply aloud & checks allergies automatically</p>
                 </div>
               </div>
-              <span className="rounded-full bg-[#e6f2fa] px-3 py-1 text-[11px] font-bold text-[#0b66a3]">Live MCP</span>
+              <span className="rounded-full bg-[#e6f2fa] px-3 py-1 text-[11px] font-bold text-[#0b66a3]">{voiceOn ? "🔊 Voice Active" : "Muted"}</span>
             </div>
 
             <div className="space-y-3.5">
               <div className="flex gap-2.5 justify-start">
                 <HostessPortrait size={38} />
                 <div className="max-w-[84%] rounded-2xl p-3.5 text-sm bg-white border border-[#dfd7c8] text-[#102a43] shadow-2xs">
-                  <div className="text-[10px] font-extrabold uppercase tracking-wider mb-1 text-[#0b66a3]">Genie</div>
+                  <div className="flex items-center justify-between gap-3 mb-1">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#0b66a3]">Genie</span>
+                    <button type="button" onClick={() => speakAsGenie(greetingText, true)} className="text-[11px] font-bold text-[#0b66a3] hover:underline cursor-pointer">🔊 Play</button>
+                  </div>
                   <p className="leading-relaxed">
-                    Hello! 👋 I&apos;m <span className="font-bold text-[#084c7a]">Genie</span>, your personal food concierge at <span className="font-bold text-[#0b66a3]">Twiggy Genie</span>! Tell me what you&apos;re craving, your budget, or tap any dish above — I&apos;ll check your diet and allergies automatically and get your order ready.
+                    Hello! 👋 I&apos;m <span className="font-bold text-[#084c7a]">Genie</span>, your personal food concierge at <span className="font-bold text-[#0b66a3]">Twiggy Genie</span>! Tell me what you&apos;re craving, your budget, or tap any starter, biryani, or dessert above.
                   </p>
                 </div>
               </div>
@@ -493,16 +633,22 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
               {messages.map((m) => {
                 const textParts = m.parts.filter((p) => p.type === "text");
                 if (m.role !== "user" && textParts.length === 0) return null;
+                const fullMsgText = textParts.map((p) => (p as { text: string }).text).join(" ");
                 return (
                   <div key={m.id} className={`flex gap-2.5 ${m.role === "user" ? "justify-end" : "justify-start"}`}>
                     {m.role !== "user" && <HostessPortrait size={38} />}
                     <div className={`max-w-[84%] rounded-2xl p-3.5 text-sm ${m.role === "user" ? "bg-[#0b66a3] text-white shadow-xs" : "bg-white border border-[#dfd7c8] text-[#102a43]"}`}>
-                      <div className={`text-[10px] font-extrabold uppercase tracking-wider mb-1 ${m.role === "user" ? "text-[#bae3ff]" : "text-[#0b66a3]"}`}>
-                        {m.role === "user" ? "You" : "Genie"}
+                      <div className="flex items-center justify-between gap-3 mb-1">
+                        <span className={`text-[10px] font-extrabold uppercase tracking-wider ${m.role === "user" ? "text-[#bae3ff]" : "text-[#0b66a3]"}`}>
+                          {m.role === "user" ? "You" : "Genie"}
+                        </span>
+                        {m.role !== "user" && (
+                          <button type="button" onClick={() => speakAsGenie(fullMsgText, true)} className="text-[11px] font-bold text-[#0b66a3] hover:underline cursor-pointer">🔊 Play</button>
+                        )}
                       </div>
                       <div className="space-y-2">
                         {textParts.map((p, i) => (
-                          <p key={i} className="whitespace-pre-wrap leading-relaxed">{p.text}</p>
+                          <p key={i} className="whitespace-pre-wrap leading-relaxed">{(p as { text: string }).text}</p>
                         ))}
                       </div>
                     </div>
@@ -522,10 +668,11 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
             <form className="flex gap-2 pt-3 border-t border-[#e3dcd0]" onSubmit={(e) => {
               e.preventDefault();
               if (!input.trim() || busy) return;
+              if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.getVoices();
               sendMessage({ text: input });
               setInput("");
             }}>
-              <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Search food, edit items, or reply yes to order..." className={field} />
+              <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask Genie for starters, desserts, edits, or reply yes to order..." className={field} />
               <button disabled={busy} className={`${blueBtn} disabled:opacity-50`}>Send</button>
             </form>
           </section>
@@ -538,7 +685,7 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
             {cart.items.length === 0 ? (
               <div className="py-7 text-center space-y-1">
                 <p className="text-xs font-bold text-[#334e68]">Your plate is empty</p>
-                <p className="text-[11px] text-[#829ab1]">Click + on any blue menu card to add it.</p>
+                <p className="text-[11px] text-[#829ab1]">Click + on any starter, main, or dessert to add it.</p>
               </div>
             ) : (
               <div className="space-y-2">
