@@ -64,13 +64,35 @@ const MENU_ITEMS: DishItem[] = [
   {
     name: "Chargrilled Paneer Tikka",
     subtitle: "Tandoori cottage cheese skewers & mint chutney",
-    category: "Starters",
+    category: "Curries & Starters",
     veg: true,
     stars: 5,
     eta: "20 mins",
     price: "₹240",
     prompt: "Order smoky paneer tikka",
     img: "/food/paneer-tikka.png",
+  },
+  {
+    name: "Kadai Paneer & Roti",
+    subtitle: "Cottage cheese & bell peppers in tangy kadai gravy",
+    category: "Curries & Starters",
+    veg: true,
+    stars: 5,
+    eta: "24 mins",
+    price: "₹260",
+    prompt: "Find me kadai paneer under Rs 300",
+    img: "/food/kadai-paneer.jpg",
+  },
+  {
+    name: "Creamy Palak Paneer",
+    subtitle: "Velvety spiced spinach gravy with soft paneer",
+    category: "Curries & Starters",
+    veg: true,
+    stars: 4,
+    eta: "22 mins",
+    price: "₹250",
+    prompt: "Order palak paneer",
+    img: "/food/palak-paneer.jpg",
   },
   {
     name: "Hyderabadi Chicken Biryani",
@@ -106,15 +128,37 @@ const MENU_ITEMS: DishItem[] = [
     img: "/food/mutton-biriyani.png",
   },
   {
+    name: "Crispy Masala Dosa",
+    subtitle: "Golden rice crepe with spiced potato, sambar & chutney",
+    category: "South Indian",
+    veg: true,
+    stars: 5,
+    eta: "18 mins",
+    price: "₹150",
+    prompt: "Get me a crispy masala dosa",
+    img: "/food/masala-dosa.jpg",
+  },
+  {
     name: "Creamy Shawarma Roll",
     subtitle: "Charred spiced chicken, garlic toum & warm wrap",
-    category: "Rolls",
+    category: "Rolls & Snacks",
     veg: false,
     stars: 4,
     eta: "18 mins",
     price: "₹180",
     prompt: "Get me a chicken shawarma roll",
     img: "/food/shawarma.png",
+  },
+  {
+    name: "Punjabi Samosa Platter",
+    subtitle: "Crisp spiced potato pastry with tamarind & mint chutney",
+    category: "Rolls & Snacks",
+    veg: true,
+    stars: 4,
+    eta: "15 mins",
+    price: "₹110",
+    prompt: "Order hot samosa snacks",
+    img: "/food/samosa.jpg",
   },
   {
     name: "Warm Gulab Jamun",
@@ -127,8 +171,18 @@ const MENU_ITEMS: DishItem[] = [
     prompt: "I want warm gulab jamun for dessert",
     img: "/food/gulab-jamun.png",
   },
+  {
+    name: "Saffron Rasgulla & Rabdi",
+    subtitle: "Chilled cottage cheese dumplings in saffron thickened milk",
+    category: "Desserts",
+    veg: true,
+    stars: 5,
+    eta: "16 mins",
+    price: "₹170",
+    prompt: "Order rasgulla or rasmalai dessert",
+    img: "/food/rasgulla-rabdi.jpg",
+  },
 ];
-
 function StarRow({ count }: { count: number }) {
   return (
     <span className="inline-flex items-center gap-0.5 text-xs tracking-tight" aria-label={`${count} out of 5 stars`}>
@@ -360,7 +414,7 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
               <div className="h-0.5 w-10 bg-[#0b66a3] mt-1" />
             </div>
             <div className="flex flex-wrap gap-2">
-              {["All", "Biryani", "Starters", "Rolls", "Desserts"].map((cat) => (
+              {["All", "Biryani", "Curries & Starters", "South Indian", "Rolls & Snacks", "Desserts"].map((cat) => (
                 <button
                   key={cat}
                   type="button"
