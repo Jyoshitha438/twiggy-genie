@@ -724,112 +724,6 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
       </header>
 
       <main className="max-w-6xl mx-auto p-4 md:p-6 space-y-6">
-        {/* Royal Blue Hero Cover Banner */}
-        <section className="hero-shimmer relative overflow-hidden rounded-[26px] bg-gradient-to-r from-[#084c7a] via-[#0b66a3] to-[#1375b8] p-5 md:p-7 text-white shadow-lg shadow-[#084c7a]/15">
-          <span className="twinkle-1 absolute top-4 right-1/4 text-[#fde047] text-sm pointer-events-none select-none">✦</span>
-          <span className="twinkle-2 absolute bottom-4 right-12 text-[#bae3ff] text-xs pointer-events-none select-none">✦</span>
-          <span className="twinkle-3 absolute top-5 left-1/2 text-[#f5b942] text-xs pointer-events-none select-none">✦</span>
-
-          <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
-            <div className="flex items-center gap-4">
-              <HostessPortrait size={88} speaking={isSpeaking || busy} />
-              <div className="space-y-1">
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-0.5 text-[11px] font-bold text-[#fde047]">
-                  <span>Hello! Welcome to Twiggy Genie</span>
-                  <VoiceEqualizer active={isSpeaking} light />
-                </div>
-                <h2 className="text-xl md:text-2xl font-extrabold leading-tight">What are you eating today?</h2>
-                <p className="text-xs text-[#d9e2ec] max-w-xl">Browse all {MENU_ITEMS.length} dishes across Starters, Biryani, Curries, South Indian, Breads & Desserts — Genie speaks to you in real time while preparing your order!</p>
-              </div>
-            </div>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => startChat("Order something spicy under Rs 300 that arrives in 30 minutes")}
-              className="shrink-0 rounded-xl bg-[#f5f0e6] px-4 py-2.5 text-xs font-extrabold text-[#084c7a] shadow-sm hover:bg-white hover:-translate-y-0.5 active:scale-95 transition-all cursor-pointer"
-            >
-              ✨ Curate Meal Under ₹300
-            </button>
-          </div>
-        </section>
-
-        {/* Complete Menu Grid — Every Food Item Included */}
-        <section className="space-y-4">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 border-b border-[#dfd7c8] pb-3">
-            <div>
-              <h3 className="text-xl font-serif font-bold text-[#0b66a3]">complete <span className="font-sans font-normal text-[#486581]">menu ({visibleItems.length} of {MENU_ITEMS.length})</span></h3>
-              <div className="h-0.5 w-10 bg-[#0b66a3] mt-1" />
-            </div>
-            <div className="w-full md:w-72">
-              <input
-                value={menuSearch}
-                onChange={(e) => setMenuSearch(e.target.value)}
-                placeholder="Filter all dishes (e.g. paneer, dosa, kulfi)..."
-                className="w-full rounded-xl border border-[#d9cfc1] bg-white px-3.5 py-2 text-xs text-[#102a43] placeholder:text-[#829ab1] focus:border-[#0b66a3] focus:outline-none"
-              />
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            {CATEGORIES.map((cat) => {
-              const count = cat === "All" ? MENU_ITEMS.length : MENU_ITEMS.filter((d) => d.category === cat).length;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setActiveCat(cat)}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-all duration-200 cursor-pointer ${activeCat === cat ? "bg-[#0b66a3] text-white shadow-sm scale-105" : "bg-[#faf7f2] text-[#334e68] border border-[#d9cfc1] hover:border-[#0b66a3] hover:-translate-y-0.5"}`}
-                >
-                  {cat} ({count})
-                </button>
-              );
-            })}
-          </div>
-
-          <div key={`${activeCat}-${menuSearch}`} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {visibleItems.map((dish, idx) => (
-              <div
-                key={dish.name}
-                onClick={() => startChat(dish.prompt)}
-                style={{ animationDelay: `${Math.min(idx, 12) * 50}ms` }}
-                className="card-reveal group rounded-2xl bg-[#faf7f2] border border-[#dfd7c8] overflow-hidden shadow-xs hover:shadow-xl hover:-translate-y-1.5 hover:border-[#0b66a3] transition-all duration-300 cursor-pointer flex flex-col justify-between"
-              >
-                <div>
-                  <div className="px-3.5 py-2 flex items-center justify-between bg-[#faf7f2]">
-                    <StarRow count={dish.stars} />
-                    <div className="flex items-center gap-1.5 text-xs">
-                      <span className={dish.veg ? "text-[#0b66a3] font-bold" : "text-[#486581] font-bold"}>{dish.veg ? "VEG" : "NON-VEG"}</span>
-                      <span className="text-[#0b66a3] transition-transform duration-300 group-hover:scale-125">♥</span>
-                    </div>
-                  </div>
-                  <div className="relative h-40 w-full bg-[#dce6f0] overflow-hidden">
-                    <img
-                      src={dish.img}
-                      alt={dish.name}
-                      onError={(e) => { (e.currentTarget as HTMLImageElement).src = dish.fallbackImg; }}
-                      className="h-full w-full object-cover group-hover:scale-110 transition-transform duration-500 ease-out"
-                    />
-                    <span className="absolute bottom-2 right-2 rounded-md bg-[#084c7a]/90 px-2 py-0.5 text-[10px] font-bold text-white">{dish.eta}</span>
-                  </div>
-                </div>
-                <div className="p-3.5 flex items-center justify-between gap-2 bg-white border-t border-[#ebe4d8]">
-                  <div className="min-w-0">
-                    <p className="text-xs font-extrabold text-[#102a43] truncate group-hover:text-[#0b66a3] transition-colors">{dish.name}</p>
-                    <p className="text-[11px] font-bold text-[#0b66a3] mt-0.5">{dish.price} <span className="font-normal text-[#627d98]">• {dish.category}</span></p>
-                  </div>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    className="h-8 w-8 rounded-lg bg-[#0b66a3] text-white font-bold text-sm flex items-center justify-center shrink-0 group-hover:bg-[#084c7a] group-hover:rotate-90 group-hover:scale-110 transition-all duration-300 cursor-pointer"
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
         {/* Genie Live Chat & Animated Plate */}
         <div className="grid gap-6 lg:grid-cols-[1fr_340px] items-start">
           <section className="rounded-[24px] bg-[#faf7f2] border border-[#dfd7c8] p-4 md:p-6 shadow-xs space-y-4">
@@ -943,6 +837,84 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
             </div>
           </aside>
         </div>
+
+        {/* Complete Menu Grid — Every Food Item Included */}
+        <section className="space-y-4">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 border-b border-[#dfd7c8] pb-3">
+            <div>
+              <h3 className="text-xl font-serif font-bold text-[#0b66a3]">complete <span className="font-sans font-normal text-[#486581]">menu ({visibleItems.length} of {MENU_ITEMS.length})</span></h3>
+              <div className="h-0.5 w-10 bg-[#0b66a3] mt-1" />
+            </div>
+            <div className="w-full md:w-72">
+              <input
+                value={menuSearch}
+                onChange={(e) => setMenuSearch(e.target.value)}
+                placeholder="Filter all dishes (e.g. paneer, dosa, kulfi)..."
+                className="w-full rounded-xl border border-[#d9cfc1] bg-white px-3.5 py-2 text-xs text-[#102a43] placeholder:text-[#829ab1] focus:border-[#0b66a3] focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {CATEGORIES.map((cat) => {
+              const count = cat === "All" ? MENU_ITEMS.length : MENU_ITEMS.filter((d) => d.category === cat).length;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setActiveCat(cat)}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-all duration-200 cursor-pointer ${activeCat === cat ? "bg-[#0b66a3] text-white shadow-sm scale-105" : "bg-[#faf7f2] text-[#334e68] border border-[#d9cfc1] hover:border-[#0b66a3] hover:-translate-y-0.5"}`}
+                >
+                  {cat} ({count})
+                </button>
+              );
+            })}
+          </div>
+
+          <div key={`${activeCat}-${menuSearch}`} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {visibleItems.map((dish, idx) => (
+              <div
+                key={dish.name}
+                onClick={() => startChat(dish.prompt)}
+                style={{ animationDelay: `${Math.min(idx, 12) * 50}ms` }}
+                className="card-reveal group rounded-2xl bg-[#faf7f2] border border-[#dfd7c8] overflow-hidden shadow-xs hover:shadow-xl hover:-translate-y-1.5 hover:border-[#0b66a3] transition-all duration-300 cursor-pointer flex flex-col justify-between"
+              >
+                <div>
+                  <div className="px-3.5 py-2 flex items-center justify-between bg-[#faf7f2]">
+                    <StarRow count={dish.stars} />
+                    <div className="flex items-center gap-1.5 text-xs">
+                      <span className={dish.veg ? "text-[#0b66a3] font-bold" : "text-[#486581] font-bold"}>{dish.veg ? "VEG" : "NON-VEG"}</span>
+                      <span className="text-[#0b66a3] transition-transform duration-300 group-hover:scale-125">♥</span>
+                    </div>
+                  </div>
+                  <div className="relative h-40 w-full bg-[#dce6f0] overflow-hidden">
+                    <img
+                      src={dish.img}
+                      alt={dish.name}
+                      onError={(e) => { (e.currentTarget as HTMLImageElement).src = dish.fallbackImg; }}
+                      className="h-full w-full object-cover group-hover:scale-110 transition-transform duration-500 ease-out"
+                    />
+                    <span className="absolute bottom-2 right-2 rounded-md bg-[#084c7a]/90 px-2 py-0.5 text-[10px] font-bold text-white">{dish.eta}</span>
+                  </div>
+                </div>
+                <div className="p-3.5 flex items-center justify-between gap-2 bg-white border-t border-[#ebe4d8]">
+                  <div className="min-w-0">
+                    <p className="text-xs font-extrabold text-[#102a43] truncate group-hover:text-[#0b66a3] transition-colors">{dish.name}</p>
+                    <p className="text-[11px] font-bold text-[#0b66a3] mt-0.5">{dish.price} <span className="font-normal text-[#627d98]">• {dish.category}</span></p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    className="h-8 w-8 rounded-lg bg-[#0b66a3] text-white font-bold text-sm flex items-center justify-center shrink-0 group-hover:bg-[#084c7a] group-hover:rotate-90 group-hover:scale-110 transition-all duration-300 cursor-pointer"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
       </main>
     </div>
   );
