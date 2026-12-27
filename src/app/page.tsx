@@ -609,6 +609,8 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
   const [menuSearch, setMenuSearch] = useState("");
   const [activeCat, setActiveCat] = useState("All");
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const [listening, setListening] = useState(false);
   const [platePulse, setPlatePulse] = useState(false);
   const [cart, setCart] = useState<Cart>({ items: [], total: 0 });
   const [transport] = useState(() => new DefaultChatTransport({ api: "/api/chat", headers }));
@@ -645,7 +647,7 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
 
   useEffect(() => {
     const lastAssistant = [...messages].reverse().find((m) => m.role !== "user");
-    if (!lastAssistant) return;
+    if (!lastAssistant || muted) return;
 
     if (lastAssistant.id !== spokenMsgIdRef.current) {
       spokenMsgIdRef.current = lastAssistant.id;
@@ -670,7 +672,7 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
       spokenIndexRef.current = fullText.length;
       queueGenieSpeech(unspoken, false);
     }
-  }, [messages, status]);
+  }, [messages, status, muted]);
 
   const busy = status !== "ready" && status !== "error";
 
@@ -684,6 +686,35 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
   }, [activeCat, menuSearch]);
 
   const totalItemsCount = cart.items.reduce((n, i) => n + i.qty, 0);
+
+  const toggleMic = () => {
+    if (typeof window === "undefined" || busy) return;
+    const w = window as unknown as Record<string, unknown>;
+    const SR = (w.SpeechRecognition || w.webkitSpeechRecognition) as (new () => {
+      lang: string;
+      interimResults: boolean;
+      onstart: (() => void) | null;
+      onend: (() => void) | null;
+      onerror: (() => void) | null;
+      onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+      start: () => void;
+    }) | undefined;
+    if (!SR) {
+      alert("Voice input works best in Chrome or Edge — you can type your order below!");
+      return;
+    }
+    const rec = new SR();
+    rec.lang = "en-IN";
+    rec.interimResults = false;
+    rec.onstart = () => setListening(true);
+    rec.onend = () => setListening(false);
+    rec.onerror = () => setListening(false);
+    rec.onresult = (e) => {
+      const said = e.results?.[0]?.[0]?.transcript?.trim();
+      if (said) startChat(said);
+    };
+    rec.start();
+  };
 
   const startChat = (promptText: string) => {
     if (busy) return;
@@ -711,15 +742,29 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
               <p className="text-[11px] text-[#627d98]">Complete Menu ({MENU_ITEMS.length} Dishes) • Blue & Beige Edition</p>
             </div>
           </div>
-          <button
-            onClick={() => {
-              if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
-              logout();
-            }}
-            className="rounded-xl border border-[#d9cfc1] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#334e68] hover:bg-[#e6f2fa] hover:text-[#0b66a3] transition cursor-pointer"
-          >
-            Log out
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                const next = !muted;
+                setMuted(next);
+                if (next && typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+              }}
+              title={muted ? "Unmute Genie voice" : "Mute Genie voice"}
+              className="rounded-xl border border-[#d9cfc1] bg-white px-3 py-1.5 text-xs font-semibold text-[#334e68] hover:bg-[#e6f2fa] hover:text-[#0b66a3] transition cursor-pointer"
+            >
+              {muted ? "🔇" : "🔊"}
+            </button>
+            <button
+              onClick={() => {
+                if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+                logout();
+              }}
+              className="rounded-xl border border-[#d9cfc1] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#334e68] hover:bg-[#e6f2fa] hover:text-[#0b66a3] transition cursor-pointer"
+            >
+              Log out
+            </button>
+          </div>
         </div>
       </header>
 
@@ -735,9 +780,17 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
                     <h3 className="text-sm font-extrabold text-[#102a43]">Genie Concierge</h3>
                     <VoiceEqualizer active={isSpeaking} />
                   </div>
-                  <p className="text-[11px] text-[#627d98]">Replies in real-time voice & text while checking allergies</p>
+                  <p className="text-[11px] text-[#627d98]">Speak or type — replies in real-time voice & text</p>
                 </div>
               </div>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => startChat("Track my latest order")}
+                className="rounded-full border border-[#b6daf2] bg-[#e6f2fa] px-3 py-1 text-[11px] font-bold text-[#084c7a] hover:bg-[#0b66a3] hover:text-white transition cursor-pointer"
+              >
+                Track Order
+              </button>
             </div>
 
             <div className="space-y-3.5">
@@ -802,7 +855,16 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
               startChat(input);
               setInput("");
             }}>
-              <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask Genie for any dish, edit quantity, or reply yes to order..." className={field} />
+              <button
+                type="button"
+                disabled={busy}
+                onClick={toggleMic}
+                title="Speak your food order"
+                className={`rounded-xl border px-3.5 py-2.5 text-sm font-bold transition cursor-pointer shrink-0 ${listening ? "border-red-400 bg-red-50 text-red-600 animate-pulse" : "border-[#d9cfc1] bg-white text-[#0b66a3] hover:bg-[#e6f2fa]"}`}
+              >
+                {listening ? "🎙️ Listening..." : "🎤"}
+              </button>
+              <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Speak or type dishes, edits, or reply yes to order..." className={field} />
               <button disabled={busy} className={`${blueBtn} disabled:opacity-50`}>Send</button>
             </form>
           </section>
