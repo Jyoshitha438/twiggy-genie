@@ -3,178 +3,162 @@ import { useEffect, useState } from "react";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 
-const field = "w-full rounded-2xl border border-stone-200 bg-[#faf6f2] px-4 py-3 text-sm text-stone-900 placeholder:text-stone-400 focus:border-[#ff5200] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#ff5200]/20 transition";
-const primaryBtn = "rounded-2xl bg-gradient-to-r from-[#ff5200] to-[#ff2e54] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-[#ff5200]/25 hover:brightness-105 active:scale-[0.99] transition cursor-pointer";
+const field = "w-full rounded-xl border border-[#e2dad0] bg-[#faf8f5] px-4 py-2.5 text-sm text-[#1c1917] placeholder:text-[#9c9288] focus:border-[#c85a32] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#c85a32]/15 transition";
+const primaryBtn = "rounded-xl bg-[#1c1917] px-5 py-2.5 text-sm font-semibold text-[#faf8f5] shadow-sm hover:bg-[#c85a32] active:scale-[0.99] transition cursor-pointer";
 
-function TwiggyLogo({ size = 42 }: { size?: number }) {
+function BoutiqueLogo({ size = 40 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true" className="shrink-0">
-      <defs>
-        <linearGradient id="lampBg" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#ff5200" />
-          <stop offset="100%" stopColor="#ff1e56" />
-        </linearGradient>
-        <linearGradient id="goldGlow" x1="16" y1="14" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#fffbeb" />
-          <stop offset="100%" stopColor="#fde047" />
-        </linearGradient>
-      </defs>
-      <rect x="4" y="4" width="56" height="56" rx="18" fill="url(#lampBg)" />
-      {/* Magic Genie Lamp */}
-      <path d="M18 39C18 33 24 29 33 29C40 29 45 32 48 27C50 24 52 24 52 26C52 31 46 39 38 41H22C19.5 41 18 40 18 39Z" fill="url(#goldGlow)" />
-      <path d="M18 36C13 36 12 31 16 30C18 29.5 19.5 31 19 33" stroke="#fde047" strokeWidth="2.6" strokeLinecap="round" />
-      <ellipse cx="31" cy="44.5" rx="9" ry="2.5" fill="#ffffff" />
-      {/* Magic Sparkle */}
-      <path d="M47 13L48.5 17L52.5 18.5L48.5 20L47 24L45.5 20L41.5 18.5L45.5 17L47 13Z" fill="#fef08a" />
-      <circle cx="35" cy="18" r="2" fill="#fed7aa" />
+      <rect x="3" y="3" width="58" height="58" rx="16" fill="#1c1917" />
+      <rect x="6" y="6" width="52" height="52" rx="13" stroke="#d4a373" strokeOpacity="0.45" strokeWidth="1.2" />
+      <path d="M18 39C18 31.3 24.3 25 32 25C39.7 25 46 31.3 46 39H18Z" stroke="#f6f2ec" strokeWidth="2.4" strokeLinejoin="round" />
+      <circle cx="32" cy="21" r="2.5" fill="#d4a373" />
+      <line x1="15" y1="43" x2="49" y2="43" stroke="#c85a32" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M47 15L48.1 17.9L51 19L48.1 20.1L47 23L45.9 20.1L43 19L45.9 17.9L47 15Z" fill="#d4a373" />
     </svg>
   );
 }
 
-function Genie3DGirl({ size = 116 }: { size?: number }) {
+function GenieHostess({ size = 96 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 140 150" fill="none" aria-hidden="true" className="shrink-0 genie-float drop-shadow-xl">
+    <svg width={size} height={size} viewBox="0 0 120 128" fill="none" aria-hidden="true" className="shrink-0 genie-float">
       <defs>
-        <radialGradient id="skin3d" cx="42%" cy="35%" r="60%">
-          <stop offset="0%" stopColor="#ffe2cc" />
-          <stop offset="65%" stopColor="#f6b992" />
-          <stop offset="100%" stopColor="#df9368" />
-        </radialGradient>
-        <radialGradient id="hair3d" cx="35%" cy="25%" r="70%">
-          <stop offset="0%" stopColor="#4c1d95" />
-          <stop offset="55%" stopColor="#1e1b4b" />
-          <stop offset="100%" stopColor="#0f0c29" />
-        </radialGradient>
-        <linearGradient id="vest3d" x1="35" y1="88" x2="105" y2="145" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#ff5200" />
-          <stop offset="100%" stopColor="#e11d48" />
+        <linearGradient id="halo" x1="15" y1="10" x2="105" y2="115" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#efe7dc" />
+          <stop offset="100%" stopColor="#e4d8c8" />
         </linearGradient>
-        <linearGradient id="gold3d" x1="40" y1="20" x2="100" y2="95" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#fef08a" />
-          <stop offset="50%" stopColor="#f59e0b" />
-          <stop offset="100%" stopColor="#b45309" />
+        <linearGradient id="skinSoft" x1="45" y1="30" x2="75" y2="82" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#fde4d2" />
+          <stop offset="100%" stopColor="#eab998" />
+        </linearGradient>
+        <linearGradient id="silkDress" x1="35" y1="84" x2="85" y2="124" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#c85a32" />
+          <stop offset="100%" stopColor="#9a3b1b" />
         </linearGradient>
       </defs>
-      {/* Soft glow aura */}
-      <ellipse cx="70" cy="142" rx="34" ry="6" fill="#000000" opacity="0.22" />
-      {/* Flowing Genie Ponytail */}
-      <path d="M90 34C112 28 124 46 116 68C111 81 101 86 93 80C99 66 96 48 86 40Z" fill="url(#hair3d)" />
-      <circle cx="89" cy="36" r="6" fill="url(#gold3d)" />
-      {/* 3D Torso & Gold-trimmed Genie Jacket */}
-      <path d="M36 138C39 112 51 98 70 98C89 98 101 112 104 138Z" fill="url(#vest3d)" />
-      <path d="M54 99L70 116L86 99" stroke="url(#gold3d)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-      {/* Neck */}
-      <rect x="62" y="84" width="16" height="18" rx="8" fill="url(#skin3d)" />
-      {/* Golden Hoop Earrings */}
-      <circle cx="43" cy="68" r="5.5" stroke="url(#gold3d)" strokeWidth="2.5" />
-      <circle cx="97" cy="68" r="5.5" stroke="url(#gold3d)" strokeWidth="2.5" />
-      {/* 3D Stylized Head */}
-      <path d="M43 58C43 38 54 27 70 27C86 27 97 38 97 58C97 76 86 88 70 88C54 88 43 76 43 58Z" fill="url(#skin3d)" />
-      {/* Voluminous Front Hair & Golden Tiara */}
-      <path d="M41 56C41 34 53 23 70 23C87 23 99 34 99 56C93 44 83 39 70 39C57 39 47 44 41 56Z" fill="url(#hair3d)" />
-      <path d="M48 37Q70 29 92 37" stroke="url(#gold3d)" strokeWidth="3.5" strokeLinecap="round" />
-      <polygon points="70,27 74,34 70,38 66,34" fill="#ff2e54" stroke="#fef08a" strokeWidth="1.2" />
-      {/* Large Expressive 3D Eyes */}
-      <ellipse cx="58" cy="59" rx="5.5" ry="6.2" fill="#ffffff" />
-      <ellipse cx="82" cy="59" rx="5.5" ry="6.2" fill="#ffffff" />
-      <circle cx="58.5" cy="59.5" r="3.8" fill="#1e1b4b" />
-      <circle cx="82.5" cy="59.5" r="3.8" fill="#1e1b4b" />
-      <circle cx="59.8" cy="57.8" r="1.4" fill="#ffffff" />
-      <circle cx="83.8" cy="57.8" r="1.4" fill="#ffffff" />
-      {/* Eyebrows & Rosy Cheeks */}
-      <path d="M52 50Q58 47 64 50" stroke="#1e1b4b" strokeWidth="2.2" strokeLinecap="round" />
-      <path d="M76 50Q82 47 88 50" stroke="#1e1b4b" strokeWidth="2.2" strokeLinecap="round" />
-      <ellipse cx="51" cy="67" rx="5" ry="2.8" fill="#fb7185" opacity="0.55" />
-      <ellipse cx="89" cy="67" rx="5" ry="2.8" fill="#fb7185" opacity="0.55" />
-      {/* Friendly Smile */}
-      <path d="M62 71C65 76 75 76 78 71" stroke="#be123c" strokeWidth="2.8" strokeLinecap="round" />
-      {/* Waving Hand + Magic Sparkles */}
-      <path d="M40 112C29 108 24 98 27 89" stroke="url(#vest3d)" strokeWidth="10" strokeLinecap="round" />
-      <circle cx="27" cy="86" r="7.5" fill="url(#skin3d)" />
-      <path d="M16 76L19 80M12 84L17 85M22 72L23 76" stroke="#fde047" strokeWidth="2.2" strokeLinecap="round" />
+      <circle cx="60" cy="64" r="54" fill="url(#halo)" stroke="#d4a373" strokeWidth="1.5" />
+      {/* Flowing dark wavy hair */}
+      <path d="M34 52C31 70 35 88 43 96C41 82 41 68 43 56Z" fill="#231c1a" />
+      <path d="M86 52C89 70 85 88 77 96C79 82 79 68 77 56Z" fill="#231c1a" />
+      <path d="M76 28C92 26 101 40 96 58C93 67 87 70 82 66C86 55 83 41 74 34Z" fill="#231c1a" />
+      <circle cx="75" cy="30" r="4" fill="#d4a373" />
+      {/* Elegant terracotta attire */}
+      <path d="M32 114C35 94 46 84 60 84C74 84 85 94 88 114" fill="url(#silkDress)" />
+      <path d="M47 85L60 97L73 85" stroke="#f3d5b5" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      {/* Neck & face */}
+      <rect x="54" y="73" width="12" height="14" rx="6" fill="url(#skinSoft)" />
+      <path d="M39 51C39 36 48 27 60 27C72 27 81 36 81 51C81 65 72 75 60 75C48 75 39 65 39 51Z" fill="url(#skinSoft)" />
+      {/* Soft bangs & golden crescent headpiece */}
+      <path d="M38 50C38 33 47 24 60 24C73 24 82 33 82 50C77 40 69 36 60 36C51 36 43 40 38 50Z" fill="#231c1a" />
+      <path d="M44 35Q60 29 76 35" stroke="#d4a373" strokeWidth="2.2" strokeLinecap="round" />
+      <circle cx="60" cy="31.5" r="2.3" fill="#c85a32" />
+      {/* Gold drop earrings */}
+      <circle cx="38.5" cy="59" r="2.5" fill="#d4a373" />
+      <circle cx="81.5" cy="59" r="2.5" fill="#d4a373" />
+      {/* Gentle eyes, brows & serene smile */}
+      <path d="M47 46Q51 44 55 46" stroke="#231c1a" strokeWidth="1.7" strokeLinecap="round" />
+      <path d="M65 46Q69 44 73 46" stroke="#231c1a" strokeWidth="1.7" strokeLinecap="round" />
+      <circle cx="51" cy="51.5" r="2.7" fill="#1c1917" />
+      <circle cx="69" cy="51.5" r="2.7" fill="#1c1917" />
+      <circle cx="51.9" cy="50.6" r="0.9" fill="#ffffff" />
+      <circle cx="69.9" cy="50.6" r="0.9" fill="#ffffff" />
+      <ellipse cx="45.5" cy="57.5" rx="3.5" ry="1.8" fill="#dfa08a" opacity="0.55" />
+      <ellipse cx="74.5" cy="57.5" rx="3.5" ry="1.8" fill="#dfa08a" opacity="0.55" />
+      <path d="M54.5 61.5C57 64.5 63 64.5 65.5 61.5" stroke="#9a3b1b" strokeWidth="2.1" strokeLinecap="round" />
+      {/* Graceful waving hand */}
+      <circle cx="28" cy="77" r="6" fill="url(#skinSoft)" />
+      <path d="M19 69L22 72M17 75L21 76" stroke="#d4a373" strokeWidth="1.8" strokeLinecap="round" />
     </svg>
   );
 }
 
-type DishCard = {
+type DishItem = {
   name: string;
+  subtitle: string;
   category: string;
   veg: boolean;
   rating: string;
-  time: string;
-  priceHint: string;
+  eta: string;
+  price: string;
   prompt: string;
   img: string;
 };
 
-const DISHES: DishCard[] = [
+const MENU_SHOWCASE: DishItem[] = [
   {
     name: "Paneer Dum Biryani",
+    subtitle: "Saffron basmati, roasted cashews & mint",
     category: "Biryani",
     veg: true,
     rating: "4.8",
-    time: "22 mins",
-    priceHint: "Under ₹300",
+    eta: "22 mins",
+    price: "₹280",
     prompt: "Find me paneer dum biryani under Rs 300",
     img: "/food/paneer-biryani.jpg",
   },
   {
     name: "Chargrilled Paneer Tikka",
-    category: "Paneer",
+    subtitle: "Tandoori cottage cheese & mint chutney",
+    category: "Starters",
     veg: true,
     rating: "4.7",
-    time: "20 mins",
-    priceHint: "₹240",
+    eta: "20 mins",
+    price: "₹240",
     prompt: "Order smoky paneer tikka",
     img: "/food/paneer-tikka.jpg",
   },
   {
     name: "Hyderabadi Chicken Biryani",
+    subtitle: "Slow-cooked aromatic rice with raita",
     category: "Biryani",
     veg: false,
     rating: "4.9",
-    time: "28 mins",
-    priceHint: "₹290",
+    eta: "28 mins",
+    price: "₹290",
     prompt: "Find me spicy chicken biryani",
     img: "/food/chicken-biryani.jpg",
   },
   {
     name: "Royal Handi Dum Biryani",
+    subtitle: "Caramelized onions, whole spices & lemon",
     category: "Biryani",
     veg: false,
     rating: "4.8",
-    time: "30 mins",
-    priceHint: "₹320",
+    eta: "30 mins",
+    price: "₹320",
     prompt: "Order royal chicken dum biryani",
     img: "/food/dum-biryani.jpg",
   },
   {
     name: "Nalli Mutton Biryani",
+    subtitle: "Tender spiced mutton in copper handi",
     category: "Biryani",
     veg: false,
     rating: "4.9",
-    time: "32 mins",
-    priceHint: "₹380",
+    eta: "32 mins",
+    price: "₹380",
     prompt: "Search for mutton biryani",
     img: "/food/mutton-biryani.jpg",
   },
   {
     name: "Creamy Shawarma Roll",
+    subtitle: "Charred chicken, garlic toum & warm wrap",
     category: "Rolls",
     veg: false,
     rating: "4.6",
-    time: "18 mins",
-    priceHint: "₹180",
+    eta: "18 mins",
+    price: "₹180",
     prompt: "Get me a chicken shawarma roll",
     img: "/food/shawarma-roll.jpg",
   },
   {
     name: "Warm Gulab Jamun",
+    subtitle: "Cardamom-rose syrup khoya dumplings",
     category: "Desserts",
     veg: true,
     rating: "4.9",
-    time: "15 mins",
-    priceHint: "₹140",
+    eta: "15 mins",
+    price: "₹140",
     prompt: "I want warm gulab jamun for dessert",
     img: "/food/gulab-jamun.jpg",
   },
@@ -206,59 +190,57 @@ function Auth({ onToken }: { onToken: (t: string) => void }) {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-[#faf5f0]">
-      <div className="w-full max-w-5xl grid md:grid-cols-[1.08fr_1fr] rounded-[32px] bg-white shadow-2xl shadow-stone-900/10 overflow-hidden border border-stone-200/70">
-        {/* Dark Editorial Showcase Left Panel (inspired by reference #1) */}
-        <div className="hidden md:flex flex-col justify-between p-8 bg-[#161210] text-white relative overflow-hidden">
-          <div className="flex items-center gap-3 z-10">
-            <TwiggyLogo size={44} />
+    <div className="min-h-screen flex items-center justify-center p-4 bg-[#f6f2ec]">
+      <div className="w-full max-w-5xl grid md:grid-cols-[1.08fr_1fr] rounded-[28px] bg-white border border-[#e5ddd2] shadow-xl shadow-stone-900/5 overflow-hidden">
+        <div className="hidden md:flex flex-col justify-between p-8 bg-[#1c1917] text-[#f6f2ec]">
+          <div className="flex items-center gap-3">
+            <BoutiqueLogo size={42} />
             <div>
-              <h2 className="text-xl font-extrabold tracking-tight">Twiggy Genie</h2>
-              <p className="text-xs text-orange-300">AI Food Delivery • MCP Powered</p>
+              <h2 className="text-lg font-bold tracking-tight">Twiggy Genie</h2>
+              <p className="text-xs text-[#d4a373]">Curated AI Culinary Concierge</p>
             </div>
           </div>
 
-          <div className="my-5 space-y-4 z-10">
-            <div className="flex items-center gap-3 rounded-3xl bg-white/10 border border-white/10 p-4 backdrop-blur-xs">
-              <Genie3DGirl size={92} />
+          <div className="my-5 space-y-4">
+            <div className="flex items-center gap-3.5 rounded-2xl bg-white/5 border border-white/10 p-4">
+              <GenieHostess size={82} />
               <div className="space-y-1">
-                <span className="inline-block rounded-full bg-[#ff5200] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider">Hello! I am Genie</span>
-                <p className="text-sm font-semibold leading-snug text-orange-50">"Discover deliciousness anytime, anywhere — filtered safely for your diet & allergies!"</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#d4a373]">Hello from Genie</p>
+                <p className="text-sm leading-relaxed text-[#ede6dc]">"Discover authentic dishes tailored safely to your diet, allergies, and budget."</p>
               </div>
             </div>
 
             <div className="grid grid-cols-3 gap-2.5">
-              {DISHES.slice(0, 3).map((d) => (
-                <div key={d.name} className="rounded-2xl overflow-hidden bg-white/5 border border-white/10">
+              {MENU_SHOWCASE.slice(0, 3).map((d) => (
+                <div key={d.name} className="rounded-xl overflow-hidden bg-white/5 border border-white/10">
                   <img src={d.img} alt={d.name} className="h-24 w-full object-cover" />
                   <div className="p-2">
-                    <p className="text-[11px] font-bold truncate">{d.name}</p>
-                    <p className="text-[10px] text-amber-300">★ {d.rating} • {d.time}</p>
+                    <p className="text-[11px] font-semibold truncate">{d.name}</p>
+                    <p className="text-[10px] text-[#d4a373]">★ {d.rating} • {d.eta}</p>
                   </div>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="flex items-center justify-between text-[11px] text-stone-400 z-10">
-            <span>Code-Enforced Allergy & Diet Guardrails</span>
-            <span className="text-emerald-400 font-semibold">● Live MCP</span>
+          <div className="flex items-center justify-between text-[11px] text-[#a89f94]">
+            <span>Code-Enforced Diet & Allergy Protection</span>
+            <span className="text-emerald-400 font-medium">● MCP Server Ready</span>
           </div>
         </div>
 
-        {/* Clean Warm Peach Form Right Panel */}
         <form onSubmit={submit} className="p-7 md:p-9 space-y-4 bg-white">
           <div className="flex items-center gap-3 md:hidden">
-            <TwiggyLogo size={40} />
-            <h1 className="text-xl font-extrabold text-stone-900">Twiggy Genie</h1>
+            <BoutiqueLogo size={38} />
+            <h1 className="text-xl font-bold text-[#1c1917]">Twiggy Genie</h1>
           </div>
           <div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-stone-900">{mode === "signup" ? "Delicious food, delivered smart" : "Welcome back!"}</h1>
-            <p className="text-xs text-stone-500 mt-0.5">Set your diet, allergies & budget once — Genie protects every order.</p>
+            <h1 className="text-2xl font-bold tracking-tight text-[#1c1917]">{mode === "signup" ? "Delicious food, delivered thoughtfully" : "Welcome back"}</h1>
+            <p className="text-xs text-[#78716c] mt-1">Your preferences stay protected on every order.</p>
           </div>
-          <div className="grid grid-cols-2 rounded-2xl bg-[#faf5f0] p-1 text-xs font-bold">
-            <button type="button" onClick={() => setMode("signup")} className={`py-2.5 rounded-xl transition cursor-pointer ${mode === "signup" ? "bg-[#ff5200] text-white shadow-xs" : "text-stone-600"}`}>Create Account</button>
-            <button type="button" onClick={() => setMode("login")} className={`py-2.5 rounded-xl transition cursor-pointer ${mode === "login" ? "bg-[#ff5200] text-white shadow-xs" : "text-stone-600"}`}>Log In</button>
+          <div className="grid grid-cols-2 rounded-xl bg-[#f6f2ec] p-1 text-xs font-semibold">
+            <button type="button" onClick={() => setMode("signup")} className={`py-2 rounded-lg transition cursor-pointer ${mode === "signup" ? "bg-[#1c1917] text-white" : "text-[#57534e]"}`}>Create Account</button>
+            <button type="button" onClick={() => setMode("login")} className={`py-2 rounded-lg transition cursor-pointer ${mode === "login" ? "bg-[#1c1917] text-white" : "text-[#57534e]"}`}>Log In</button>
           </div>
           <div className="space-y-3">
             <input name="email" type="email" placeholder="Email address" required className={field} />
@@ -275,13 +257,13 @@ function Auth({ onToken }: { onToken: (t: string) => void }) {
               </div>
               <input name="allergens" placeholder="Allergens (e.g. peanut, dairy)" className={field} />
               <div>
-                <label className="block text-xs font-semibold text-stone-500 mb-1">Default Budget (₹)</label>
+                <label className="block text-xs font-medium text-[#78716c] mb-1">Default Budget (₹)</label>
                 <input name="budget" type="number" defaultValue={500} min={1} className={field} />
               </div>
             </>)}
           </div>
-          {error && <p className="rounded-xl bg-red-50 border border-red-200 px-3 py-2 text-xs font-medium text-red-600">{error}</p>}
-          <button className={`${primaryBtn} w-full`}>{mode === "signup" ? "Continue to Genie →" : "Log In →"}</button>
+          {error && <p className="rounded-xl bg-red-50 border border-red-200 px-3 py-2 text-xs font-medium text-red-700">{error}</p>}
+          <button className={`${primaryBtn} w-full`}>{mode === "signup" ? "Start Ordering" : "Log In"}</button>
         </form>
       </div>
     </div>
@@ -304,67 +286,60 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
   }, [toolSteps, status]);
 
   const busy = status !== "ready" && status !== "error";
-  const filteredDishes = activeCat === "All" ? DISHES : DISHES.filter((d) => d.category === activeCat);
+  const visibleDishes = activeCat === "All" ? MENU_SHOWCASE : MENU_SHOWCASE.filter((d) => d.category === activeCat);
 
   return (
-    <div className="min-h-screen bg-[#faf5f0]">
-      {/* Top Swiggy/Zomato Style Header */}
-      <header className="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-stone-200/70">
+    <div className="min-h-screen bg-[#f6f2ec]">
+      <header className="sticky top-0 z-20 bg-[#faf8f5]/95 backdrop-blur-md border-b border-[#e5ddd2]">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <TwiggyLogo size={40} />
+            <BoutiqueLogo size={38} />
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-lg font-black tracking-tight text-stone-900">Twiggy <span className="text-[#ff5200]">Genie</span></h1>
-                <span className="rounded-full bg-[#1ba672]/10 px-2.5 py-0.5 text-[10px] font-bold text-[#1ba672]">● MCP Guardrails ON</span>
+                <h1 className="text-base font-bold tracking-tight text-[#1c1917]">Twiggy <span className="text-[#c85a32]">Genie</span></h1>
+                <span className="rounded-full bg-[#166534]/10 px-2.5 py-0.5 text-[10px] font-semibold text-[#166534]">● Guardrails Active</span>
               </div>
-              <p className="text-[11px] text-stone-500">Express AI Delivery • Diet & Allergy Safe</p>
+              <p className="text-[11px] text-[#78716c]">Thoughtful AI Food Concierge</p>
             </div>
           </div>
-          <div className="flex items-center gap-2.5">
-            <span className="hidden sm:inline-flex items-center rounded-full bg-[#ff5200] px-3.5 py-1.5 text-xs font-bold text-white shadow-xs">Delivery</span>
-            <button onClick={logout} className="rounded-full border border-stone-200 bg-stone-50 px-3.5 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-100 transition cursor-pointer">Log out</button>
-          </div>
+          <button onClick={logout} className="rounded-xl border border-[#dfd6ca] bg-white px-3.5 py-1.5 text-xs font-medium text-[#44403c] hover:bg-[#efe9e0] transition cursor-pointer">Log out</button>
         </div>
       </header>
 
       <main className="max-w-6xl mx-auto p-4 md:p-6 space-y-6">
-        {/* Hero Promo Banner with 3D Genie Girl Saying Hello (Reference #1 + #2) */}
-        <section className="relative rounded-[28px] bg-gradient-to-r from-[#181311] via-[#261914] to-[#ff5200] p-5 md:p-7 text-white shadow-xl shadow-stone-900/10 overflow-hidden">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-5">
-            <div className="flex items-center gap-4 md:gap-5">
-              <div className="relative">
-                <Genie3DGirl size={114} />
-                <span className="absolute -top-1 -right-2 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-extrabold text-[#ff5200] shadow-md">Hello! 👋</span>
-              </div>
-              <div className="space-y-1.5">
-                <span className="inline-block rounded-full bg-white/15 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-300">Genie AI Concierge</span>
-                <h2 className="text-xl md:text-2xl font-extrabold leading-tight">Delicious food, delivered fast!</h2>
-                <p className="text-xs md:text-sm text-orange-100/90 max-w-xl">Hi! I am Genie. Tap any dish photo below or tell me your craving, spice level & budget—I will verify allergies and preview your cart safely.</p>
+        {/* Refined Welcome Banner with Genie Hostess */}
+        <section className="rounded-[24px] bg-white border border-[#e5ddd2] p-5 md:p-6 shadow-xs">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <GenieHostess size={88} />
+              <div className="space-y-1">
+                <span className="inline-block rounded-full bg-[#f6f2ec] border border-[#e2d8cb] px-3 py-0.5 text-[11px] font-semibold text-[#c85a32]">Hello! Welcome to Twiggy Genie</span>
+                <h2 className="text-lg md:text-xl font-bold text-[#1c1917]">What would you love to eat today?</h2>
+                <p className="text-xs text-[#78716c] max-w-xl">Select any signature dish below or tell me your craving, spice level, and budget—I will verify allergies and preview your order before checkout.</p>
               </div>
             </div>
             <button
               type="button"
               disabled={busy}
               onClick={() => sendMessage({ text: "Order something spicy under Rs 300 that arrives in 30 minutes" })}
-              className="shrink-0 rounded-2xl bg-white px-5 py-3 text-xs font-extrabold text-[#ff5200] shadow-md hover:bg-orange-50 transition cursor-pointer"
+              className="shrink-0 rounded-xl bg-[#c85a32] px-4 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-[#b04b26] transition cursor-pointer"
             >
-              ✨ Surprise Me Under ₹300
+              Curate a Meal Under ₹300
             </button>
           </div>
         </section>
 
-        {/* Categories + 7 Realistic Food Cards */}
+        {/* Signature Dishes with Your 7 Real Photos */}
         <section className="space-y-3.5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="text-base font-extrabold text-stone-900">What is on your mind?</h3>
+            <h3 className="text-sm font-bold uppercase tracking-wider text-[#57534e]">Signature Dishes</h3>
             <div className="flex flex-wrap gap-2">
-              {["All", "Biryani", "Paneer", "Rolls", "Desserts"].map((cat) => (
+              {["All", "Biryani", "Starters", "Rolls", "Desserts"].map((cat) => (
                 <button
                   key={cat}
                   type="button"
                   onClick={() => setActiveCat(cat)}
-                  className={`rounded-full px-4 py-1.5 text-xs font-bold transition cursor-pointer ${activeCat === cat ? "bg-[#ff5200] text-white shadow-xs" : "bg-white text-stone-600 border border-stone-200/80 hover:border-[#ff5200]/50"}`}
+                  className={`rounded-full px-3.5 py-1 text-xs font-semibold transition cursor-pointer ${activeCat === cat ? "bg-[#1c1917] text-white" : "bg-white text-[#57534e] border border-[#e2dad0] hover:border-[#c85a32]"}`}
                 >
                   {cat}
                 </button>
@@ -372,34 +347,34 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-            {filteredDishes.map((dish) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {visibleDishes.map((dish) => (
               <div
                 key={dish.name}
                 onClick={() => !busy && sendMessage({ text: dish.prompt })}
-                className="group rounded-[24px] bg-white border border-stone-200/70 overflow-hidden shadow-xs hover:shadow-xl hover:-translate-y-0.5 transition duration-200 cursor-pointer flex flex-col justify-between"
+                className="group rounded-2xl bg-white border border-[#e5ddd2] overflow-hidden shadow-xs hover:shadow-md hover:border-[#c85a32]/60 transition cursor-pointer flex flex-col justify-between"
               >
-                <div className="relative h-36 w-full bg-stone-900 overflow-hidden">
-                  <img src={dish.img} alt={dish.name} className="h-full w-full object-cover group-hover:scale-105 transition duration-300" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-                  <span className="absolute top-2.5 left-2.5 rounded-lg bg-white/95 px-2 py-0.5 text-[10px] font-extrabold text-stone-900 shadow-xs">{dish.priceHint}</span>
-                  <span className="absolute top-2.5 right-2.5 h-5 w-5 rounded-md bg-white/95 flex items-center justify-center shadow-xs" title={dish.veg ? "Pure Veg" : "Non-Veg"}>
-                    <span className={`h-2.5 w-2.5 rounded-full ${dish.veg ? "bg-[#1ba672]" : "bg-red-600"}`} />
+                <div className="relative h-44 w-full bg-[#e8e0d5] overflow-hidden">
+                  <img src={dish.img} alt={dish.name} className="h-full w-full object-cover group-hover:scale-105 transition duration-500" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
+                  <span className="absolute top-3 left-3 rounded-lg bg-white/95 px-2.5 py-1 text-[11px] font-bold text-[#1c1917] shadow-xs">{dish.price}</span>
+                  <span className="absolute top-3 right-3 h-5 w-5 rounded bg-white/95 flex items-center justify-center shadow-xs" title={dish.veg ? "Vegetarian" : "Non-Vegetarian"}>
+                    <span className={`h-2.5 w-2.5 rounded-full ${dish.veg ? "bg-[#166534]" : "bg-[#b91c1c]"}`} />
                   </span>
-                  <div className="absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between text-[11px] font-bold text-white">
-                    <span className="rounded-md bg-[#1ba672] px-1.5 py-0.5 text-[10px]">★ {dish.rating}</span>
-                    <span>{dish.time}</span>
+                  <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-[11px] font-semibold text-white">
+                    <span className="rounded bg-[#166534] px-1.5 py-0.5 text-[10px]">★ {dish.rating}</span>
+                    <span>{dish.eta}</span>
                   </div>
                 </div>
                 <div className="p-3.5 flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-xs font-extrabold text-stone-900 truncate group-hover:text-[#ff5200] transition">{dish.name}</p>
-                    <p className="text-[11px] text-stone-400">{dish.category} • Ask Genie</p>
+                    <p className="text-xs font-bold text-[#1c1917] truncate group-hover:text-[#c85a32] transition">{dish.name}</p>
+                    <p className="text-[11px] text-[#78716c] truncate mt-0.5">{dish.subtitle}</p>
                   </div>
                   <button
                     type="button"
                     disabled={busy}
-                    className="h-8 w-8 rounded-full bg-[#ff5200] text-white font-bold text-base flex items-center justify-center shrink-0 shadow-sm group-hover:scale-110 transition cursor-pointer"
+                    className="h-8 w-8 rounded-full border border-[#dfd6ca] bg-[#faf8f5] text-[#1c1917] font-bold text-sm flex items-center justify-center shrink-0 group-hover:bg-[#c85a32] group-hover:text-white group-hover:border-[#c85a32] transition cursor-pointer"
                   >
                     +
                   </button>
@@ -409,33 +384,32 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
           </div>
         </section>
 
-        {/* Genie Chat + Green View Cart Panel (Reference #2) */}
+        {/* Chat + Live Cart */}
         <div className="grid gap-6 lg:grid-cols-[1fr_340px] items-start">
-          <section className="rounded-[28px] bg-white border border-stone-200/70 p-4 md:p-6 shadow-sm space-y-4">
-            <div className="flex items-center justify-between border-b border-stone-100 pb-3">
+          <section className="rounded-[24px] bg-white border border-[#e5ddd2] p-4 md:p-6 shadow-xs space-y-4">
+            <div className="flex items-center justify-between border-b border-[#efe9e0] pb-3">
               <div className="flex items-center gap-2.5">
-                <Genie3DGirl size={44} />
+                <GenieHostess size={42} />
                 <div>
-                  <h3 className="text-sm font-extrabold text-stone-900">Chat with Genie</h3>
-                  <p className="text-[11px] text-stone-500">Multi-turn edits, allergy checks & 1-tap order confirmation</p>
+                  <h3 className="text-sm font-bold text-[#1c1917]">Genie Concierge Chat</h3>
+                  <p className="text-[11px] text-[#78716c]">Real-time MCP tools, allergy checks & cart preview</p>
                 </div>
               </div>
-              <span className="rounded-full bg-orange-50 px-3 py-1 text-[11px] font-bold text-[#ff5200]">Live Stream</span>
             </div>
 
             <div className="space-y-3.5">
               {messages.length === 0 && (
-                <div className="rounded-2xl bg-[#faf5f0] border border-orange-100 p-4 text-xs text-stone-700 space-y-1.5">
-                  <p className="font-extrabold text-[#ff5200]">👋 Hello! I am ready to take your order.</p>
-                  <p>Click any dish photo above or type something like <span className="font-bold text-stone-900">"2 paneer tikka and 1 gulab jamun"</span>.</p>
+                <div className="rounded-2xl bg-[#faf8f5] border border-[#eae2d7] p-4 text-xs text-[#57534e] space-y-1">
+                  <p className="font-semibold text-[#1c1917]">Hello! How can I help with your meal today?</p>
+                  <p>Tap any dish photo above or type a request like <span className="font-semibold text-[#c85a32]">"2 paneer tikka and 1 gulab jamun"</span>.</p>
                 </div>
               )}
 
               {messages.map((m) => (
                 <div key={m.id} className={`flex gap-2.5 ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-                  {m.role !== "user" && <Genie3DGirl size={40} />}
-                  <div className={`max-w-[84%] rounded-2xl p-3.5 text-sm ${m.role === "user" ? "bg-[#ff5200] text-white shadow-sm" : "bg-[#faf5f0] border border-stone-200/80 text-stone-800"}`}>
-                    <div className={`text-[10px] font-extrabold uppercase tracking-wider mb-1 ${m.role === "user" ? "text-orange-100" : "text-[#ff5200]"}`}>
+                  {m.role !== "user" && <GenieHostess size={38} />}
+                  <div className={`max-w-[84%] rounded-2xl p-3.5 text-sm ${m.role === "user" ? "bg-[#1c1917] text-[#faf8f5]" : "bg-[#faf8f5] border border-[#e5ddd2] text-[#1c1917]"}`}>
+                    <div className={`text-[10px] font-bold uppercase tracking-wider mb-1 ${m.role === "user" ? "text-[#d4a373]" : "text-[#c85a32]"}`}>
                       {m.role === "user" ? "You" : "Genie"}
                     </div>
                     <div className="space-y-2">
@@ -444,9 +418,9 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
                         if (p.type === "dynamic-tool" || p.type.startsWith("tool-")) {
                           const t = p as { toolName?: string; input?: unknown; output?: unknown; state: string };
                           return (
-                            <details key={i} className="rounded-xl border border-emerald-200 bg-white px-3 py-1.5 text-xs text-emerald-950">
-                              <summary className="cursor-pointer font-bold select-none">MCP Tool: {t.toolName ?? p.type.slice(5)} <span className="font-normal text-[#1ba672]">({t.state})</span></summary>
-                              <pre className="mt-1.5 overflow-x-auto rounded-lg bg-stone-50 p-2 text-[11px] text-stone-700 border border-stone-200">{JSON.stringify({ input: t.input, output: t.output }, null, 2)}</pre>
+                            <details key={i} className="rounded-xl border border-[#dfd6ca] bg-white px-3 py-1.5 text-xs text-[#44403c]">
+                              <summary className="cursor-pointer font-semibold select-none">Tool: {t.toolName ?? p.type.slice(5)} <span className="font-normal text-[#166534]">({t.state})</span></summary>
+                              <pre className="mt-1.5 overflow-x-auto rounded-lg bg-[#faf8f5] p-2 text-[11px] text-[#44403c] border border-[#efe9e0]">{JSON.stringify({ input: t.input, output: t.output }, null, 2)}</pre>
                             </details>
                           );
                         }
@@ -458,56 +432,55 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
               ))}
               {busy && (
                 <div className="flex items-center gap-2.5 px-2">
-                  <Genie3DGirl size={36} />
-                  <p className="text-xs font-bold text-[#ff5200] animate-pulse">Genie is checking live restaurants & guardrails...</p>
+                  <GenieHostess size={34} />
+                  <p className="text-xs font-medium text-[#c85a32] animate-pulse">Genie is checking restaurants & guardrails...</p>
                 </div>
               )}
             </div>
 
-            {error && <p className="rounded-xl bg-red-50 border border-red-200 px-3 py-2 text-xs text-red-600">{error.message}</p>}
+            {error && <p className="rounded-xl bg-red-50 border border-red-200 px-3 py-2 text-xs text-red-700">{error.message}</p>}
 
-            <form className="flex gap-2 pt-3 border-t border-stone-100" onSubmit={(e) => {
+            <form className="flex gap-2 pt-3 border-t border-[#efe9e0]" onSubmit={(e) => {
               e.preventDefault();
               if (!input.trim() || busy) return;
               sendMessage({ text: input });
               setInput("");
             }}>
-              <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Search food, edit quantity, or reply yes to place order..." className={field} />
+              <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask Genie for dishes, edits, or reply yes to place order..." className={field} />
               <button disabled={busy} className={`${primaryBtn} disabled:opacity-50`}>Send</button>
             </form>
           </section>
 
-          {/* Live Cart Card with Swiggy-Green Checkout Bar (Reference #2) */}
-          <aside className="rounded-[28px] bg-white border border-stone-200/70 p-5 shadow-sm sticky top-20 space-y-4">
-            <div className="flex items-center justify-between border-b border-stone-100 pb-3">
-              <h2 className="font-extrabold text-stone-900">Your Plate</h2>
-              <span className="rounded-full bg-[#ff5200]/10 px-2.5 py-0.5 text-xs font-extrabold text-[#ff5200]">{cart.items.reduce((n, i) => n + i.qty, 0)} items</span>
+          <aside className="rounded-[24px] bg-white border border-[#e5ddd2] p-5 shadow-xs sticky top-20 space-y-4">
+            <div className="flex items-center justify-between border-b border-[#efe9e0] pb-3">
+              <h2 className="font-bold text-[#1c1917]">Your Plate</h2>
+              <span className="rounded-full bg-[#f6f2ec] px-2.5 py-0.5 text-xs font-semibold text-[#c85a32]">{cart.items.reduce((n, i) => n + i.qty, 0)} items</span>
             </div>
             {cart.items.length === 0 ? (
-              <div className="py-7 text-center space-y-1.5">
-                <p className="text-xs font-bold text-stone-600">No dishes added yet</p>
-                <p className="text-[11px] text-stone-400">Tap + on any food card to start ordering!</p>
+              <div className="py-7 text-center space-y-1">
+                <p className="text-xs font-semibold text-[#57534e]">Your plate is empty</p>
+                <p className="text-[11px] text-[#9c9288]">Click + on any dish card to add it.</p>
               </div>
             ) : (
-              <div className="space-y-2.5">
+              <div className="space-y-2">
                 {cart.items.map((i) => (
-                  <div key={i.dish_id} className="flex justify-between items-center text-xs gap-2 rounded-2xl bg-[#faf5f0] px-3.5 py-2.5">
-                    <span className="font-semibold text-stone-800"><span className="font-extrabold text-[#ff5200]">{i.qty}×</span> {i.name}</span>
-                    <span className="font-extrabold text-stone-900 shrink-0">₹{i.price * i.qty}</span>
+                  <div key={i.dish_id} className="flex justify-between items-center text-xs gap-2 rounded-xl bg-[#faf8f5] border border-[#efe9e0] px-3 py-2.5">
+                    <span className="font-medium text-[#1c1917]"><span className="font-bold text-[#c85a32]">{i.qty}×</span> {i.name}</span>
+                    <span className="font-bold text-[#1c1917] shrink-0">₹{i.price * i.qty}</span>
                   </div>
                 ))}
               </div>
             )}
-            <div className="rounded-2xl bg-[#1ba672] p-3.5 text-white flex items-center justify-between shadow-md shadow-[#1ba672]/20">
+            <div className="rounded-xl bg-[#166534] p-3.5 text-white flex items-center justify-between">
               <div>
-                <p className="text-[10px] uppercase tracking-wider font-bold text-emerald-100">Cart Total</p>
-                <p className="text-lg font-black">₹{cart.total}</p>
+                <p className="text-[10px] uppercase tracking-wider font-semibold text-emerald-100">Total</p>
+                <p className="text-lg font-bold">₹{cart.total}</p>
               </div>
               <button
                 type="button"
                 disabled={busy || cart.items.length === 0}
                 onClick={() => sendMessage({ text: "yes" })}
-                className="rounded-xl bg-white px-3.5 py-2 text-xs font-extrabold text-[#1ba672] hover:bg-emerald-50 disabled:opacity-50 transition cursor-pointer"
+                className="rounded-lg bg-white px-3.5 py-2 text-xs font-bold text-[#166534] hover:bg-emerald-50 disabled:opacity-50 transition cursor-pointer"
               >
                 Confirm Order →
               </button>
