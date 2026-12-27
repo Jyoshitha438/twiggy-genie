@@ -426,38 +426,35 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
             </div>
 
             <div className="space-y-3.5">
-              {messages.length === 0 && (
-                <div className="rounded-2xl bg-white border border-[#e3dcd0] p-4 text-xs text-[#334e68] space-y-1">
-                  <p className="font-bold text-[#0b66a3]">Hello! What can I bring to your table?</p>
-                  <p>Tap any dish card above or type a request like <span className="font-bold text-[#102a43]">"2 paneer tikka and 1 gulab jamun"</span>.</p>
+              <div className="flex gap-2.5 justify-start">
+                <HostessPortrait size={38} />
+                <div className="max-w-[84%] rounded-2xl p-3.5 text-sm bg-white border border-[#dfd7c8] text-[#102a43] shadow-2xs">
+                  <div className="text-[10px] font-extrabold uppercase tracking-wider mb-1 text-[#0b66a3]">Genie</div>
+                  <p className="leading-relaxed">
+                    Hello! 👋 I&apos;m <span className="font-bold text-[#084c7a]">Genie</span>, your personal food concierge at <span className="font-bold text-[#0b66a3]">Twiggy Genie</span>! Tell me what you&apos;re craving, your budget, or tap any dish above — I&apos;ll check your diet and allergies automatically and get your order ready.
+                  </p>
                 </div>
-              )}
+              </div>
 
-              {messages.map((m) => (
-                <div key={m.id} className={`flex gap-2.5 ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-                  {m.role !== "user" && <HostessPortrait size={38} />}
-                  <div className={`max-w-[84%] rounded-2xl p-3.5 text-sm ${m.role === "user" ? "bg-[#0b66a3] text-white shadow-xs" : "bg-white border border-[#dfd7c8] text-[#102a43]"}`}>
-                    <div className={`text-[10px] font-extrabold uppercase tracking-wider mb-1 ${m.role === "user" ? "text-[#bae3ff]" : "text-[#0b66a3]"}`}>
-                      {m.role === "user" ? "You" : "Genie"}
-                    </div>
-                    <div className="space-y-2">
-                      {m.parts.map((p, i) => {
-                        if (p.type === "text") return <p key={i} className="whitespace-pre-wrap leading-relaxed">{p.text}</p>;
-                        if (p.type === "dynamic-tool" || p.type.startsWith("tool-")) {
-                          const t = p as { toolName?: string; input?: unknown; output?: unknown; state: string };
-                          return (
-                            <details key={i} className="rounded-xl border border-[#b6daf2] bg-[#f0f7fc] px-3 py-1.5 text-xs text-[#102a43]">
-                              <summary className="cursor-pointer font-bold select-none text-[#084c7a]">MCP Tool: {t.toolName ?? p.type.slice(5)} <span className="font-normal text-[#0b66a3]">({t.state})</span></summary>
-                              <pre className="mt-1.5 overflow-x-auto rounded-lg bg-white p-2 text-[11px] text-[#334e68] border border-[#d9e2ec]">{JSON.stringify({ input: t.input, output: t.output }, null, 2)}</pre>
-                            </details>
-                          );
-                        }
-                        return null;
-                      })}
+              {messages.map((m) => {
+                const textParts = m.parts.filter((p) => p.type === "text");
+                if (m.role !== "user" && textParts.length === 0) return null;
+                return (
+                  <div key={m.id} className={`flex gap-2.5 ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+                    {m.role !== "user" && <HostessPortrait size={38} />}
+                    <div className={`max-w-[84%] rounded-2xl p-3.5 text-sm ${m.role === "user" ? "bg-[#0b66a3] text-white shadow-xs" : "bg-white border border-[#dfd7c8] text-[#102a43]"}`}>
+                      <div className={`text-[10px] font-extrabold uppercase tracking-wider mb-1 ${m.role === "user" ? "text-[#bae3ff]" : "text-[#0b66a3]"}`}>
+                        {m.role === "user" ? "You" : "Genie"}
+                      </div>
+                      <div className="space-y-2">
+                        {textParts.map((p, i) => (
+                          <p key={i} className="whitespace-pre-wrap leading-relaxed">{p.text}</p>
+                        ))}
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
               {busy && (
                 <div className="flex items-center gap-2.5 px-2">
                   <HostessPortrait size={34} />
