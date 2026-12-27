@@ -752,8 +752,6 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
               </div>
 
               {messages.map((m, idx) => {
-                const textParts = m.parts.filter((p) => p.type === "text");
-                if (m.role !== "user" && textParts.length === 0) return null;
                 const isLatestAssistant = m.role !== "user" && idx === messages.length - 1;
                 return (
                   <div key={m.id} className={`msg-pop flex gap-2.5 ${m.role === "user" ? "justify-end" : "justify-start"}`}>
@@ -764,9 +762,19 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
                         {isLatestAssistant && <VoiceEqualizer active={isSpeaking} />}
                       </div>
                       <div className="space-y-2">
-                        {textParts.map((p, i) => (
-                          <p key={i} className="whitespace-pre-wrap leading-relaxed">{(p as { text: string }).text}</p>
-                        ))}
+                        {m.parts.map((p, i) => {
+                          if (p.type === "text") return <p key={i} className="whitespace-pre-wrap leading-relaxed">{(p as { text: string }).text}</p>;
+                          if (p.type === "dynamic-tool" || p.type.startsWith("tool-")) {
+                            const t = p as { toolName?: string; input?: unknown; output?: unknown; state: string };
+                            return (
+                              <details key={i} className="rounded-lg border border-[#b6daf2] bg-[#f0f7fc] px-2.5 py-1 text-[11px] text-[#084c7a]">
+                                <summary className="cursor-pointer font-semibold select-none">Tool: {t.toolName ?? p.type.slice(5)} <span className="font-normal text-[#0b66a3]">({t.state})</span></summary>
+                                <pre className="mt-1 overflow-x-auto rounded bg-white p-2 text-[10px] text-[#334e68] border border-[#d9e2ec]">{JSON.stringify({ input: t.input, output: t.output }, null, 2)}</pre>
+                              </details>
+                            );
+                          }
+                          return null;
+                        })}
                       </div>
                     </div>
                   </div>
