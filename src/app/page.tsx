@@ -4,7 +4,7 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 
 const field = "w-full rounded-xl border border-[#d9cfc1] bg-[#faf7f2] px-4 py-2.5 text-sm text-[#102a43] placeholder:text-[#829ab1] focus:border-[#0b66a3] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0b66a3]/20 transition";
-const blueBtn = "rounded-xl bg-[#0b66a3] px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#084c7a] active:scale-[0.99] transition cursor-pointer";
+const blueBtn = "rounded-xl bg-[#0b66a3] px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#084c7a] hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 cursor-pointer";
 
 const AVAILABLE_IMAGES = new Set<string>(["/food/biriyani.png","/food/brownie.jpg","/food/chicken-65.jpg","/food/genie-hostess.jpg","/food/gobi-manchurian.jpg","/food/hara-bhara-kebab.jpg","/food/jalebi-rabri.jpg","/food/kadai-paneer.jpg","/food/kulfi.jpg","/food/masala-dosa.jpg","/food/mutton-biriyani.png","/food/palak-paneer.jpg","/food/paneer-biriyani.png","/food/rasgulla-rabdi.jpg","/food/rasmalai.jpg","/food/samosa.jpg","/food/shawarma.png","/food/tandoori-momos.jpg"]);
 
@@ -25,9 +25,22 @@ function queueGenieSpeech(text: string, interrupt = false) {
   window.speechSynthesis.speak(utter);
 }
 
+function VoiceEqualizer({ active, light = false }: { active: boolean; light?: boolean }) {
+  if (!active) return null;
+  const barColor = light ? "bg-[#f5b942]" : "bg-[#0b66a3]";
+  return (
+    <span className="inline-flex items-end gap-0.5 h-4 px-1" aria-label="Genie speaking">
+      <span className={`w-0.5 rounded-full ${barColor} eq-bar-1`} />
+      <span className={`w-0.5 rounded-full ${barColor} eq-bar-2`} />
+      <span className={`w-0.5 rounded-full ${barColor} eq-bar-3`} />
+      <span className={`w-0.5 rounded-full ${barColor} eq-bar-4`} />
+    </span>
+  );
+}
+
 function BlueEmblem({ size = 42 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true" className="shrink-0">
+    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true" className="shrink-0 transition-transform duration-300 hover:rotate-6 hover:scale-105">
       <rect x="3" y="3" width="58" height="58" rx="16" fill="#084c7a" stroke="#f5b942" strokeWidth="1.8" />
       <path d="M17 36C17 44.5 23.7 50 32 50C40.3 50 47 44.5 47 36H17Z" fill="#f5f0e6" />
       <path d="M22 33C25 27 39 27 42 33" stroke="#f5b942" strokeWidth="2.4" strokeLinecap="round" />
@@ -38,10 +51,13 @@ function BlueEmblem({ size = 42 }: { size?: number }) {
   );
 }
 
-function HostessPortrait({ size = 84 }: { size?: number }) {
+function HostessPortrait({ size = 84, speaking = false }: { size?: number; speaking?: boolean }) {
   const [imgOk, setImgOk] = useState(true);
   return (
-    <div style={{ width: size, height: size }} className="relative shrink-0 rounded-full overflow-hidden border-2 border-[#f5b942] bg-[#084c7a] shadow-md genie-float flex items-center justify-center">
+    <div
+      style={{ width: size, height: size }}
+      className={`relative shrink-0 rounded-full overflow-hidden border-2 border-[#f5b942] bg-[#084c7a] shadow-md flex items-center justify-center transition-transform duration-300 ${speaking ? "genie-speaking" : "genie-float"}`}
+    >
       {imgOk ? (
         <img
           src="/food/genie-hostess.jpg"
@@ -236,7 +252,6 @@ const ALL_DISHES: DishItem[] = [
   },
 ];
 
-// Keep strictly dishes whose unique image exists so zero photos are ever repeated
 const MENU_ITEMS: DishItem[] = ALL_DISHES.filter((d) => AVAILABLE_IMAGES.has(d.img));
 
 function StarRow({ count }: { count: number }) {
@@ -286,15 +301,19 @@ function CoverAndAuth({ onToken }: { onToken: (t: string) => void }) {
         </div>
         <div className="hidden sm:flex items-center gap-6 text-xs font-semibold text-[#334e68]">
           <a href="#cover" className="border-b-2 border-[#0b66a3] pb-0.5 text-[#0b66a3]">Home</a>
-          <a href="#menu-preview" className="hover:text-[#0b66a3]">Signature Menu</a>
-          <a href="#start-order" className="rounded-lg bg-[#0b66a3] px-4 py-2 text-white hover:bg-[#084c7a] transition">Sign In</a>
+          <a href="#menu-preview" className="hover:text-[#0b66a3] transition">Signature Menu</a>
+          <a href="#start-order" className="rounded-lg bg-[#0b66a3] px-4 py-2 text-white hover:bg-[#084c7a] hover:-translate-y-0.5 transition-all">Sign In</a>
         </div>
       </nav>
 
       <section id="cover" className="max-w-6xl mx-auto px-4 pt-2 pb-8">
-        <div className="rounded-[28px] bg-gradient-to-br from-[#0b66a3] via-[#084c7a] to-[#053557] text-white p-7 md:p-11 shadow-xl shadow-[#084c7a]/20 grid lg:grid-cols-[1.15fr_0.85fr] gap-8 items-center relative overflow-hidden">
-          <div className="space-y-5 z-10">
-            <div className="inline-flex items-center gap-3 rounded-full bg-white/10 border border-white/20 pr-4 pl-1.5 py-1.5">
+        <div className="hero-shimmer rounded-[28px] bg-gradient-to-br from-[#0b66a3] via-[#084c7a] to-[#053557] text-white p-7 md:p-11 shadow-xl shadow-[#084c7a]/20 grid lg:grid-cols-[1.15fr_0.85fr] gap-8 items-center relative overflow-hidden">
+          <span className="twinkle-1 absolute top-6 right-1/3 text-[#fde047] text-sm pointer-events-none select-none">✦</span>
+          <span className="twinkle-2 absolute bottom-8 left-1/2 text-[#bae3ff] text-xs pointer-events-none select-none">✦</span>
+          <span className="twinkle-3 absolute top-14 left-12 text-[#f5b942] text-xs pointer-events-none select-none">✦</span>
+
+          <div className="space-y-5 z-10 card-reveal">
+            <div className="inline-flex items-center gap-3 rounded-full bg-white/10 border border-white/20 pr-4 pl-1.5 py-1.5 backdrop-blur-xs">
               <HostessPortrait size={44} />
               <span className="text-xs font-semibold text-[#f5f0e6]">Hello! I am Genie — your voice & chat food assistant</span>
             </div>
@@ -306,15 +325,15 @@ function CoverAndAuth({ onToken }: { onToken: (t: string) => void }) {
               Order starters, biryanis, and royal desserts with live voice responses and code-enforced diet, allergy, and budget protection.
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
-              <a href="#start-order" className="rounded-lg bg-[#f5f0e6] px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-[#084c7a] hover:bg-white transition">Start Ordering</a>
+              <a href="#start-order" className="rounded-lg bg-[#f5f0e6] px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-[#084c7a] hover:bg-white hover:-translate-y-0.5 transition-all">Start Ordering</a>
               <a href="#menu-preview" className="rounded-lg border border-white/60 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white hover:bg-white/10 transition">Explore Menu</a>
             </div>
           </div>
 
-          <div className="z-10 mx-auto w-full max-w-sm">
-            <div className="rounded-2xl border-4 border-[#f5b942]/80 bg-[#f5f0e6] p-2.5 shadow-2xl">
+          <div className="z-10 mx-auto w-full max-w-sm card-reveal" style={{ animationDelay: "140ms" }}>
+            <div className="rounded-2xl border-4 border-[#f5b942]/80 bg-[#f5f0e6] p-2.5 shadow-2xl transition-transform duration-500 hover:scale-[1.02]">
               <div className="relative rounded-xl overflow-hidden aspect-[4/3] bg-[#084c7a]">
-                <img src="/food/biriyani.png" alt="Signature Dum Biryani" className="h-full w-full object-cover" />
+                <img src="/food/biriyani.png" alt="Signature Dum Biryani" className="h-full w-full object-cover transition-transform duration-700 hover:scale-110" />
                 <div className="absolute bottom-2.5 left-2.5 right-2.5 rounded-lg bg-[#084c7a]/90 backdrop-blur-xs px-3 py-2 text-white flex items-center justify-between">
                   <div>
                     <p className="text-xs font-bold">Royal Handi Dum Biryani</p>
@@ -339,10 +358,14 @@ function CoverAndAuth({ onToken }: { onToken: (t: string) => void }) {
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4">
-            {MENU_ITEMS.slice(0, 4).map((item) => (
-              <div key={item.name} className="rounded-2xl bg-[#faf7f2] border border-[#e3dcd0] overflow-hidden shadow-xs">
+            {MENU_ITEMS.slice(0, 4).map((item, idx) => (
+              <div
+                key={item.name}
+                style={{ animationDelay: `${idx * 90}ms` }}
+                className="card-reveal group rounded-2xl bg-[#faf7f2] border border-[#e3dcd0] overflow-hidden shadow-xs hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
+              >
                 <div className="h-36 w-full bg-[#dce6f0] overflow-hidden">
-                  <img src={item.img} alt={item.name} className="h-full w-full object-cover" />
+                  <img src={item.img} alt={item.name} className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500" />
                 </div>
                 <div className="p-3.5 space-y-1.5">
                   <div className="flex items-center justify-between">
@@ -357,7 +380,7 @@ function CoverAndAuth({ onToken }: { onToken: (t: string) => void }) {
           </div>
         </div>
 
-        <form id="start-order" onSubmit={submit} className="rounded-[24px] bg-white border border-[#dfd7c8] p-7 shadow-lg shadow-[#102a43]/5 space-y-4">
+        <form id="start-order" onSubmit={submit} className="card-reveal rounded-[24px] bg-white border border-[#dfd7c8] p-7 shadow-lg shadow-[#102a43]/5 space-y-4" style={{ animationDelay: "180ms" }}>
           <div className="flex items-center gap-3">
             <HostessPortrait size={54} />
             <div>
@@ -403,25 +426,41 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
   const headers = { authorization: `Bearer ${token}` };
   const [input, setInput] = useState("");
   const [activeCat, setActiveCat] = useState("All");
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [platePulse, setPlatePulse] = useState(false);
   const [cart, setCart] = useState<Cart>({ items: [], total: 0 });
   const [transport] = useState(() => new DefaultChatTransport({ api: "/api/chat", headers }));
   const { messages, sendMessage, status, error } = useChat({ transport });
 
   const spokenMsgIdRef = useRef<string>("");
   const spokenIndexRef = useRef<number>(0);
+  const prevCountRef = useRef<number>(0);
 
   const toolSteps = messages.flatMap((m) => m.parts).filter((p) => "state" in p && p.state === "output-available").length;
   useEffect(() => {
-    fetch("/api/cart", { headers }).then((r) => (r.ok ? r.json() : null)).then((c) => c && setCart(c));
+    fetch("/api/cart", { headers })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((c: Cart | null) => {
+        if (!c) return;
+        const count = c.items.reduce((n, i) => n + i.qty, 0);
+        if (count !== prevCountRef.current) {
+          prevCountRef.current = count;
+          setPlatePulse(true);
+          setTimeout(() => setPlatePulse(false), 500);
+        }
+        setCart(c);
+      });
   }, [toolSteps, status]);
 
   useEffect(() => {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.getVoices();
-    }
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.getVoices();
+    const timer = setInterval(() => {
+      setIsSpeaking(window.speechSynthesis.speaking);
+    }, 180);
+    return () => clearInterval(timer);
   }, []);
 
-  // Speak Genie's reply in real time sentence-by-sentence while chatting
   useEffect(() => {
     const lastAssistant = [...messages].reverse().find((m) => m.role !== "user");
     if (!lastAssistant) return;
@@ -440,14 +479,12 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
     if (!unspoken.trim()) return;
 
     if (status === "streaming") {
-      // Speak every complete sentence immediately as it streams in
       const match = unspoken.match(/^([\s\S]*?[.!?\n]+)\s*/);
       if (match && match[1].trim().length > 2) {
         spokenIndexRef.current += match[0].length;
         queueGenieSpeech(match[1], false);
       }
     } else if (status === "ready") {
-      // Speak any remaining words at the end of the reply
       spokenIndexRef.current = fullText.length;
       queueGenieSpeech(unspoken, false);
     }
@@ -455,6 +492,7 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
 
   const busy = status !== "ready" && status !== "error";
   const visibleItems = activeCat === "All" ? MENU_ITEMS : MENU_ITEMS.filter((d) => d.category === activeCat);
+  const totalItemsCount = cart.items.reduce((n, i) => n + i.qty, 0);
 
   const startChat = (promptText: string) => {
     if (busy) return;
@@ -474,7 +512,10 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-base font-extrabold tracking-tight text-[#084c7a]">TWIGGY <span className="text-[#0b66a3]">GENIE</span></h1>
-                <span className="rounded-full bg-[#e6f2fa] border border-[#b6daf2] px-2.5 py-0.5 text-[10px] font-bold text-[#0b66a3]">● Live Voice & Guardrails</span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#e6f2fa] border border-[#b6daf2] px-2.5 py-0.5 text-[10px] font-bold text-[#0b66a3]">
+                  ● Live Voice & Guardrails
+                  <VoiceEqualizer active={isSpeaking} />
+                </span>
               </div>
               <p className="text-[11px] text-[#627d98]">Blue & Beige Culinary Edition</p>
             </div>
@@ -492,13 +533,20 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
       </header>
 
       <main className="max-w-6xl mx-auto p-4 md:p-6 space-y-6">
-        {/* Royal Blue Hero Cover Banner with Smiling Genie Hostess */}
-        <section className="rounded-[26px] bg-gradient-to-r from-[#084c7a] via-[#0b66a3] to-[#1375b8] p-5 md:p-7 text-white shadow-lg shadow-[#084c7a]/15">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
+        {/* Royal Blue Hero Cover Banner with Shimmer, Twinkles & Animated Genie Hostess */}
+        <section className="hero-shimmer relative overflow-hidden rounded-[26px] bg-gradient-to-r from-[#084c7a] via-[#0b66a3] to-[#1375b8] p-5 md:p-7 text-white shadow-lg shadow-[#084c7a]/15">
+          <span className="twinkle-1 absolute top-4 right-1/4 text-[#fde047] text-sm pointer-events-none select-none">✦</span>
+          <span className="twinkle-2 absolute bottom-4 right-12 text-[#bae3ff] text-xs pointer-events-none select-none">✦</span>
+          <span className="twinkle-3 absolute top-5 left-1/2 text-[#f5b942] text-xs pointer-events-none select-none">✦</span>
+
+          <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
             <div className="flex items-center gap-4">
-              <HostessPortrait size={88} />
+              <HostessPortrait size={88} speaking={isSpeaking || busy} />
               <div className="space-y-1">
-                <span className="inline-block rounded-full bg-white/15 px-3 py-0.5 text-[11px] font-bold text-[#fde047]">Hello! Welcome to Twiggy Genie</span>
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-0.5 text-[11px] font-bold text-[#fde047]">
+                  <span>Hello! Welcome to Twiggy Genie</span>
+                  <VoiceEqualizer active={isSpeaking} light />
+                </div>
                 <h2 className="text-xl md:text-2xl font-extrabold leading-tight">What are you eating today?</h2>
                 <p className="text-xs text-[#d9e2ec] max-w-xl">Tap any unique starter, biryani, or dessert below — Genie speaks to you in real time while preparing your order!</p>
               </div>
@@ -507,14 +555,14 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
               type="button"
               disabled={busy}
               onClick={() => startChat("Order something spicy under Rs 300 that arrives in 30 minutes")}
-              className="shrink-0 rounded-xl bg-[#f5f0e6] px-4 py-2.5 text-xs font-extrabold text-[#084c7a] shadow-sm hover:bg-white transition cursor-pointer"
+              className="shrink-0 rounded-xl bg-[#f5f0e6] px-4 py-2.5 text-xs font-extrabold text-[#084c7a] shadow-sm hover:bg-white hover:-translate-y-0.5 active:scale-95 transition-all cursor-pointer"
             >
               ✨ Curate Meal Under ₹300
             </button>
           </div>
         </section>
 
-        {/* Editorial Warm Beige Menu Grid — 100% Unique Photos */}
+        {/* Editorial Warm Beige Menu Grid with Staggered Cascade Animation */}
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#dfd7c8] pb-3">
             <div>
@@ -527,7 +575,7 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
                   key={cat}
                   type="button"
                   onClick={() => setActiveCat(cat)}
-                  className={`rounded-full px-4 py-1.5 text-xs font-bold transition cursor-pointer ${activeCat === cat ? "bg-[#0b66a3] text-white shadow-xs" : "bg-[#faf7f2] text-[#334e68] border border-[#d9cfc1] hover:border-[#0b66a3]"}`}
+                  className={`rounded-full px-4 py-1.5 text-xs font-bold transition-all duration-200 cursor-pointer ${activeCat === cat ? "bg-[#0b66a3] text-white shadow-sm scale-105" : "bg-[#faf7f2] text-[#334e68] border border-[#d9cfc1] hover:border-[#0b66a3] hover:-translate-y-0.5"}`}
                 >
                   {cat}
                 </button>
@@ -535,35 +583,36 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {visibleItems.map((dish) => (
+          <div key={activeCat} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {visibleItems.map((dish, idx) => (
               <div
                 key={dish.name}
                 onClick={() => startChat(dish.prompt)}
-                className="group rounded-2xl bg-[#faf7f2] border border-[#dfd7c8] overflow-hidden shadow-xs hover:shadow-md hover:border-[#0b66a3] transition cursor-pointer flex flex-col justify-between"
+                style={{ animationDelay: `${idx * 65}ms` }}
+                className="card-reveal group rounded-2xl bg-[#faf7f2] border border-[#dfd7c8] overflow-hidden shadow-xs hover:shadow-xl hover:-translate-y-1.5 hover:border-[#0b66a3] transition-all duration-300 cursor-pointer flex flex-col justify-between"
               >
                 <div>
                   <div className="px-3.5 py-2 flex items-center justify-between bg-[#faf7f2]">
                     <StarRow count={dish.stars} />
                     <div className="flex items-center gap-1.5 text-xs">
                       <span className={dish.veg ? "text-[#0b66a3] font-bold" : "text-[#486581] font-bold"}>{dish.veg ? "VEG" : "NON-VEG"}</span>
-                      <span className="text-[#0b66a3]">♥</span>
+                      <span className="text-[#0b66a3] transition-transform duration-300 group-hover:scale-125">♥</span>
                     </div>
                   </div>
                   <div className="relative h-40 w-full bg-[#dce6f0] overflow-hidden">
-                    <img src={dish.img} alt={dish.name} className="h-full w-full object-cover group-hover:scale-105 transition duration-500" />
+                    <img src={dish.img} alt={dish.name} className="h-full w-full object-cover group-hover:scale-110 transition-transform duration-500 ease-out" />
                     <span className="absolute bottom-2 right-2 rounded-md bg-[#084c7a]/90 px-2 py-0.5 text-[10px] font-bold text-white">{dish.eta}</span>
                   </div>
                 </div>
                 <div className="p-3.5 flex items-center justify-between gap-2 bg-white border-t border-[#ebe4d8]">
                   <div className="min-w-0">
-                    <p className="text-xs font-extrabold text-[#102a43] truncate group-hover:text-[#0b66a3] transition">{dish.name}</p>
+                    <p className="text-xs font-extrabold text-[#102a43] truncate group-hover:text-[#0b66a3] transition-colors">{dish.name}</p>
                     <p className="text-[11px] font-bold text-[#0b66a3] mt-0.5">{dish.price} <span className="font-normal text-[#627d98]">• {dish.category}</span></p>
                   </div>
                   <button
                     type="button"
                     disabled={busy}
-                    className="h-8 w-8 rounded-lg bg-[#0b66a3] text-white font-bold text-sm flex items-center justify-center shrink-0 group-hover:bg-[#084c7a] transition cursor-pointer"
+                    className="h-8 w-8 rounded-lg bg-[#0b66a3] text-white font-bold text-sm flex items-center justify-center shrink-0 group-hover:bg-[#084c7a] group-hover:rotate-90 group-hover:scale-110 transition-all duration-300 cursor-pointer"
                   >
                     +
                   </button>
@@ -573,21 +622,24 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
           </div>
         </section>
 
-        {/* Genie Live Chat & Plate */}
+        {/* Genie Live Chat & Animated Plate */}
         <div className="grid gap-6 lg:grid-cols-[1fr_340px] items-start">
           <section className="rounded-[24px] bg-[#faf7f2] border border-[#dfd7c8] p-4 md:p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b border-[#e3dcd0] pb-3">
               <div className="flex items-center gap-3">
-                <HostessPortrait size={44} />
+                <HostessPortrait size={44} speaking={isSpeaking} />
                 <div>
-                  <h3 className="text-sm font-extrabold text-[#102a43]">Genie Concierge</h3>
+                  <div className="flex items-center gap-1.5">
+                    <h3 className="text-sm font-extrabold text-[#102a43]">Genie Concierge</h3>
+                    <VoiceEqualizer active={isSpeaking} />
+                  </div>
                   <p className="text-[11px] text-[#627d98]">Replies in real-time voice & text while checking allergies</p>
                 </div>
               </div>
             </div>
 
             <div className="space-y-3.5">
-              <div className="flex gap-2.5 justify-start">
+              <div className="msg-pop flex gap-2.5 justify-start">
                 <HostessPortrait size={38} />
                 <div className="max-w-[84%] rounded-2xl p-3.5 text-sm bg-white border border-[#dfd7c8] text-[#102a43] shadow-2xs">
                   <div className="text-[10px] font-extrabold uppercase tracking-wider mb-1 text-[#0b66a3]">Genie</div>
@@ -597,15 +649,17 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
                 </div>
               </div>
 
-              {messages.map((m) => {
+              {messages.map((m, idx) => {
                 const textParts = m.parts.filter((p) => p.type === "text");
                 if (m.role !== "user" && textParts.length === 0) return null;
+                const isLatestAssistant = m.role !== "user" && idx === messages.length - 1;
                 return (
-                  <div key={m.id} className={`flex gap-2.5 ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-                    {m.role !== "user" && <HostessPortrait size={38} />}
+                  <div key={m.id} className={`msg-pop flex gap-2.5 ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+                    {m.role !== "user" && <HostessPortrait size={38} speaking={isLatestAssistant && isSpeaking} />}
                     <div className={`max-w-[84%] rounded-2xl p-3.5 text-sm ${m.role === "user" ? "bg-[#0b66a3] text-white shadow-xs" : "bg-white border border-[#dfd7c8] text-[#102a43]"}`}>
-                      <div className={`text-[10px] font-extrabold uppercase tracking-wider mb-1 ${m.role === "user" ? "text-[#bae3ff]" : "text-[#0b66a3]"}`}>
-                        {m.role === "user" ? "You" : "Genie"}
+                      <div className={`flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider mb-1 ${m.role === "user" ? "text-[#bae3ff]" : "text-[#0b66a3]"}`}>
+                        <span>{m.role === "user" ? "You" : "Genie"}</span>
+                        {isLatestAssistant && <VoiceEqualizer active={isSpeaking} />}
                       </div>
                       <div className="space-y-2">
                         {textParts.map((p, i) => (
@@ -616,10 +670,16 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
                   </div>
                 );
               })}
+
               {busy && (
-                <div className="flex items-center gap-2.5 px-2">
-                  <HostessPortrait size={34} />
-                  <p className="text-xs font-bold text-[#0b66a3] animate-pulse">Genie is checking restaurants & speaking...</p>
+                <div className="msg-pop flex items-center gap-2.5 px-2">
+                  <HostessPortrait size={34} speaking />
+                  <div className="inline-flex items-center gap-2 rounded-2xl bg-white border border-[#dfd7c8] px-3.5 py-2">
+                    <span className="h-2 w-2 rounded-full bg-[#0b66a3] animate-bounce [animation-delay:-0.3s]" />
+                    <span className="h-2 w-2 rounded-full bg-[#0b66a3] animate-bounce [animation-delay:-0.15s]" />
+                    <span className="h-2 w-2 rounded-full bg-[#0b66a3] animate-bounce" />
+                    <span className="text-xs font-bold text-[#0b66a3] ml-1">Genie is preparing your reply...</span>
+                  </div>
                 </div>
               )}
             </div>
@@ -637,10 +697,12 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
             </form>
           </section>
 
-          <aside className="rounded-[24px] bg-[#faf7f2] border border-[#dfd7c8] p-5 shadow-xs sticky top-20 space-y-4">
+          <aside className={`rounded-[24px] bg-[#faf7f2] border border-[#dfd7c8] p-5 shadow-xs sticky top-20 space-y-4 transition-transform ${platePulse ? "plate-pop" : ""}`}>
             <div className="flex items-center justify-between border-b border-[#e3dcd0] pb-3">
               <h2 className="font-extrabold text-[#102a43]">Your Plate</h2>
-              <span className="rounded-full bg-[#e6f2fa] px-2.5 py-0.5 text-xs font-bold text-[#0b66a3]">{cart.items.reduce((n, i) => n + i.qty, 0)} items</span>
+              <span className={`rounded-full bg-[#e6f2fa] px-2.5 py-0.5 text-xs font-bold text-[#0b66a3] transition-transform ${platePulse ? "scale-110" : ""}`}>
+                {totalItemsCount} items
+              </span>
             </div>
             {cart.items.length === 0 ? (
               <div className="py-7 text-center space-y-1">
@@ -650,7 +712,7 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
             ) : (
               <div className="space-y-2">
                 {cart.items.map((i) => (
-                  <div key={i.dish_id} className="flex justify-between items-center text-xs gap-2 rounded-xl bg-white border border-[#e3dcd0] px-3 py-2.5">
+                  <div key={i.dish_id} className="msg-pop flex justify-between items-center text-xs gap-2 rounded-xl bg-white border border-[#e3dcd0] px-3 py-2.5">
                     <span className="font-semibold text-[#102a43]"><span className="font-extrabold text-[#0b66a3]">{i.qty}×</span> {i.name}</span>
                     <span className="font-bold text-[#102a43] shrink-0">₹{i.price * i.qty}</span>
                   </div>
@@ -666,7 +728,7 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
                 type="button"
                 disabled={busy || cart.items.length === 0}
                 onClick={() => startChat("yes")}
-                className="rounded-lg bg-[#f5f0e6] px-3.5 py-2 text-xs font-extrabold text-[#084c7a] hover:bg-white disabled:opacity-50 transition cursor-pointer"
+                className="rounded-lg bg-[#f5f0e6] px-3.5 py-2 text-xs font-extrabold text-[#084c7a] hover:bg-white hover:-translate-y-0.5 disabled:opacity-50 transition-all cursor-pointer"
               >
                 Confirm Order →
               </button>

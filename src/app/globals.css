@@ -1,13 +1,86 @@
 @import "tailwindcss";
 
 @keyframes gentleFloat {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-4px); }
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-5px) rotate(1deg); }
+}
+
+@keyframes speakingHalo {
+  0% { box-shadow: 0 0 0 0 rgba(245, 185, 66, 0.7), 0 0 0 0 rgba(11, 102, 163, 0.45); transform: scale(1); }
+  50% { box-shadow: 0 0 0 7px rgba(245, 185, 66, 0), 0 0 0 13px rgba(11, 102, 163, 0); transform: scale(1.04); }
+  100% { box-shadow: 0 0 0 0 rgba(245, 185, 66, 0), 0 0 0 0 rgba(11, 102, 163, 0); transform: scale(1); }
+}
+
+@keyframes eqBar {
+  0%, 100% { height: 4px; }
+  50% { height: 15px; }
+}
+
+@keyframes shimmerSweep {
+  0% { transform: translateX(-120%) skewX(-18deg); }
+  60%, 100% { transform: translateX(260%) skewX(-18deg); }
+}
+
+@keyframes cardReveal {
+  0% { opacity: 0; transform: translateY(16px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes msgPop {
+  0% { opacity: 0; transform: translateY(12px) scale(0.96); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes platePop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+@keyframes twinkleDrift {
+  0%, 100% { opacity: 0.25; transform: translateY(0) scale(0.9); }
+  50% { opacity: 0.95; transform: translateY(-8px) scale(1.15); }
 }
 
 .genie-float {
   animation: gentleFloat 3.8s ease-in-out infinite;
 }
+
+.genie-speaking {
+  animation: speakingHalo 1.25s ease-out infinite;
+}
+
+.eq-bar-1 { animation: eqBar 0.7s ease-in-out infinite; }
+.eq-bar-2 { animation: eqBar 0.55s ease-in-out 0.15s infinite; }
+.eq-bar-3 { animation: eqBar 0.65s ease-in-out 0.3s infinite; }
+.eq-bar-4 { animation: eqBar 0.5s ease-in-out 0.1s infinite; }
+
+.hero-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+  animation: shimmerSweep 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.card-reveal {
+  opacity: 0;
+  animation: cardReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.msg-pop {
+  animation: msgPop 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.plate-pop {
+  animation: platePop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.twinkle-1 { animation: twinkleDrift 3.2s ease-in-out infinite; }
+.twinkle-2 { animation: twinkleDrift 4.1s ease-in-out 1.1s infinite; }
+.twinkle-3 { animation: twinkleDrift 3.6s ease-in-out 2s infinite; }
 
 body {
   background: #f5f0e6;
