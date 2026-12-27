@@ -2,7 +2,7 @@ import { google } from "@ai-sdk/google";
 import { createMCPClient } from "@ai-sdk/mcp";
 import { convertToModelMessages, isStepCount, streamText, type UIMessage } from "ai";
 
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 const RULES = `You are Genie, Twiggy's food ordering assistant. Use the tools; never invent dishes or prices.
 If the request is vague, ask exactly one short clarifying question.
