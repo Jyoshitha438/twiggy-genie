@@ -48,7 +48,10 @@ export async function POST(req: Request) {
     tools: allowed,
     stopWhen: isStepCount(10),
     onFinish: () => mcp.close(),
-    onError: () => mcp.close(),
+       onError: ({ error }) => {
+      console.error("Genie error:", error);
+      mcp.close();
+    },
   });
   return result.toUIMessageStreamResponse({
     onError: (e) => (e instanceof Error ? e.message : "Something went wrong"),
