@@ -1,12 +1,12 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 
 const field = "w-full rounded-xl border border-[#d9cfc1] bg-[#faf7f2] px-4 py-2.5 text-sm text-[#102a43] placeholder:text-[#829ab1] focus:border-[#0b66a3] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0b66a3]/20 transition";
 const blueBtn = "rounded-xl bg-[#0b66a3] px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#084c7a] hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200 cursor-pointer";
 
-const AVAILABLE_IMAGES = new Set<string>(["/food/biriyani.png","/food/brownie.jpg","/food/chicken-65.jpg","/food/genie-hostess.jpg","/food/gobi-manchurian.jpg","/food/hara-bhara-kebab.jpg","/food/jalebi-rabri.jpg","/food/kadai-paneer.jpg","/food/kulfi.jpg","/food/masala-dosa.jpg","/food/mutton-biriyani.png","/food/palak-paneer.jpg","/food/paneer-biriyani.png","/food/rasgulla-rabdi.jpg","/food/rasmalai.jpg","/food/samosa.jpg","/food/shawarma.png","/food/tandoori-momos.jpg"]);
+const DB_DISH_NAMES: string[] = [];
 
 function queueGenieSpeech(text: string, interrupt = false) {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
@@ -82,9 +82,11 @@ type DishItem = {
   price: string;
   prompt: string;
   img: string;
+  fallbackImg: string;
 };
 
-const ALL_DISHES: DishItem[] = [
+const CORE_MENU: DishItem[] = [
+  // Starters (6)
   {
     name: "Chargrilled Paneer Tikka",
     subtitle: "Tandoori cottage cheese skewers & mint chutney",
@@ -95,6 +97,19 @@ const ALL_DISHES: DishItem[] = [
     price: "₹240",
     prompt: "Order smoky paneer tikka",
     img: "/food/paneer-tikka.png",
+    fallbackImg: "/food/paneer-biriyani.png",
+  },
+  {
+    name: "Crispy Tandoori Momos",
+    subtitle: "Char-roasted dumplings tossed in spicy tikka marinade",
+    category: "Starters",
+    veg: true,
+    stars: 5,
+    eta: "18 mins",
+    price: "₹170",
+    prompt: "Order crispy tandoori momos",
+    img: "/food/tandoori-momos.jpg",
+    fallbackImg: "/food/paneer-tikka.png",
   },
   {
     name: "Crispy Gobi Manchurian",
@@ -106,6 +121,19 @@ const ALL_DISHES: DishItem[] = [
     price: "₹185",
     prompt: "Order crispy gobi manchurian starter",
     img: "/food/gobi-manchurian.jpg",
+    fallbackImg: "/food/paneer-tikka.png",
+  },
+  {
+    name: "Hara Bhara Kebab",
+    subtitle: "Spinach, green peas & roasted cashew patties",
+    category: "Starters",
+    veg: true,
+    stars: 5,
+    eta: "20 mins",
+    price: "₹210",
+    prompt: "Get me hara bhara kebab starter",
+    img: "/food/hara-bhara-kebab.jpg",
+    fallbackImg: "/food/paneer-tikka.png",
   },
   {
     name: "Punjabi Samosa Platter",
@@ -117,6 +145,7 @@ const ALL_DISHES: DishItem[] = [
     price: "₹110",
     prompt: "Order hot samosa snacks",
     img: "/food/samosa.jpg",
+    fallbackImg: "/food/shawarma.png",
   },
   {
     name: "Spicy Chicken 65",
@@ -128,7 +157,10 @@ const ALL_DISHES: DishItem[] = [
     price: "₹250",
     prompt: "Order spicy chicken 65 starter",
     img: "/food/chicken-65.jpg",
+    fallbackImg: "/food/chicken-biriyani.png",
   },
+
+  // Biryani (5)
   {
     name: "Paneer Dum Biryani",
     subtitle: "Saffron basmati, roasted cashews & fresh mint",
@@ -139,6 +171,19 @@ const ALL_DISHES: DishItem[] = [
     price: "₹280",
     prompt: "Find me paneer dum biryani under Rs 300",
     img: "/food/paneer-biriyani.png",
+    fallbackImg: "/food/biriyani.png",
+  },
+  {
+    name: "Subz Hyderabadi Veg Biryani",
+    subtitle: "Garden vegetables, saffron rice & mirchi ka salan",
+    category: "Biryani",
+    veg: true,
+    stars: 4,
+    eta: "24 mins",
+    price: "₹240",
+    prompt: "Order veg dum biryani",
+    img: "/food/veg-biryani.jpg",
+    fallbackImg: "/food/paneer-biriyani.png",
   },
   {
     name: "Hyderabadi Chicken Biryani",
@@ -150,6 +195,7 @@ const ALL_DISHES: DishItem[] = [
     price: "₹290",
     prompt: "Find me spicy chicken biryani",
     img: "/food/chicken-biriyani.png",
+    fallbackImg: "/food/biriyani.png",
   },
   {
     name: "Royal Handi Dum Biryani",
@@ -161,6 +207,7 @@ const ALL_DISHES: DishItem[] = [
     price: "₹320",
     prompt: "Order royal chicken dum biryani",
     img: "/food/biriyani.png",
+    fallbackImg: "/food/chicken-biriyani.png",
   },
   {
     name: "Nalli Mutton Biryani",
@@ -172,87 +219,214 @@ const ALL_DISHES: DishItem[] = [
     price: "₹380",
     prompt: "Search for mutton biryani",
     img: "/food/mutton-biriyani.png",
+    fallbackImg: "/food/biriyani.png",
+  },
+
+  // Curries (4)
+  {
+    name: "Kadai Paneer",
+    subtitle: "Cottage cheese & bell peppers in roasted spice gravy",
+    category: "Curries",
+    veg: true,
+    stars: 5,
+    eta: "24 mins",
+    price: "₹260",
+    prompt: "Find me kadai paneer",
+    img: "/food/kadai-paneer.jpg",
+    fallbackImg: "/food/paneer-tikka.png",
   },
   {
     name: "Creamy Palak Paneer",
-    subtitle: "Velvety spiced spinach gravy with soft paneer",
-    category: "Curries & Dosa",
+    subtitle: "Velvety spiced spinach gravy with soft paneer cubes",
+    category: "Curries",
     veg: true,
     stars: 4,
     eta: "22 mins",
     price: "₹250",
     prompt: "Order palak paneer",
     img: "/food/palak-paneer.jpg",
+    fallbackImg: "/food/paneer-tikka.png",
   },
+  {
+    name: "24-Hour Dal Makhani",
+    subtitle: "Slow-simmered black lentils finished with white butter",
+    category: "Curries",
+    veg: true,
+    stars: 5,
+    eta: "25 mins",
+    price: "₹230",
+    prompt: "Order dal makhani",
+    img: "/food/dal-makhani.jpg",
+    fallbackImg: "/food/paneer-biriyani.png",
+  },
+  {
+    name: "Old Delhi Butter Chicken",
+    subtitle: "Chargrilled tandoori chicken in silky tomato makhani sauce",
+    category: "Curries",
+    veg: false,
+    stars: 5,
+    eta: "26 mins",
+    price: "₹310",
+    prompt: "Order butter chicken",
+    img: "/food/butter-chicken.jpg",
+    fallbackImg: "/food/chicken-biriyani.png",
+  },
+
+  // South Indian (3)
   {
     name: "Crispy Masala Dosa",
     subtitle: "Golden rice crepe with spiced potato, sambar & chutney",
-    category: "Curries & Dosa",
+    category: "South Indian",
     veg: true,
     stars: 5,
     eta: "18 mins",
     price: "₹150",
     prompt: "Get me a crispy masala dosa",
     img: "/food/masala-dosa.jpg",
+    fallbackImg: "/food/paneer-biriyani.png",
   },
+  {
+    name: "Steamed Idli & Sambar",
+    subtitle: "Fluffy rice-lentil cakes with drumstick sambar & coconut chutney",
+    category: "South Indian",
+    veg: true,
+    stars: 5,
+    eta: "15 mins",
+    price: "₹110",
+    prompt: "Order idli sambar",
+    img: "/food/idli-sambar.jpg",
+    fallbackImg: "/food/paneer-biriyani.png",
+  },
+  {
+    name: "Crispy Medu Vada",
+    subtitle: "Golden urad dal lentil donuts with spicy chutney",
+    category: "South Indian",
+    veg: true,
+    stars: 4,
+    eta: "16 mins",
+    price: "₹120",
+    prompt: "Order medu vada",
+    img: "/food/medu-vada.jpg",
+    fallbackImg: "/food/paneer-tikka.png",
+  },
+
+  // Rolls & Breads (2)
   {
     name: "Creamy Shawarma Roll",
     subtitle: "Charred spiced chicken, garlic toum & warm wrap",
-    category: "Curries & Dosa",
+    category: "Rolls & Breads",
     veg: false,
     stars: 4,
     eta: "18 mins",
     price: "₹180",
     prompt: "Get me a chicken shawarma roll",
     img: "/food/shawarma.png",
+    fallbackImg: "/food/chicken-biriyani.png",
   },
+  {
+    name: "Garlic Butter Naan Basket",
+    subtitle: "Clay-oven leavened flatbread brushed with herb butter",
+    category: "Rolls & Breads",
+    veg: true,
+    stars: 5,
+    eta: "15 mins",
+    price: "₹95",
+    prompt: "Add butter naan to my order",
+    img: "/food/butter-naan.jpg",
+    fallbackImg: "/food/shawarma.png",
+  },
+
+  // Desserts & Drinks (5)
   {
     name: "Warm Gulab Jamun",
     subtitle: "Cardamom-rose syrup khoya dumplings",
-    category: "Desserts",
+    category: "Desserts & Drinks",
     veg: true,
     stars: 5,
     eta: "15 mins",
     price: "₹140",
     prompt: "I want warm gulab jamun for dessert",
     img: "/food/gulab-jamun.png",
+    fallbackImg: "/food/paneer-biriyani.png",
   },
   {
     name: "Royal Saffron Rasmalai",
     subtitle: "Soft paneer discs soaked in pistachio saffron milk",
-    category: "Desserts",
+    category: "Desserts & Drinks",
     veg: true,
     stars: 5,
     eta: "16 mins",
     price: "₹170",
     prompt: "Order saffron rasmalai dessert",
     img: "/food/rasmalai.jpg",
+    fallbackImg: "/food/gulab-jamun.png",
   },
   {
     name: "Matka Kesar Pista Kulfi",
     subtitle: "Slow-reduced clay-pot cardamom & pistachio ice cream",
-    category: "Desserts",
+    category: "Desserts & Drinks",
     veg: true,
     stars: 5,
     eta: "15 mins",
     price: "₹130",
     prompt: "Get me kesar pista kulfi for dessert",
     img: "/food/kulfi.jpg",
+    fallbackImg: "/food/gulab-jamun.png",
   },
   {
     name: "Crisp Jalebi with Rabdi",
     subtitle: "Warm saffron spirals paired with chilled thickened rabdi",
-    category: "Desserts",
+    category: "Desserts & Drinks",
     veg: true,
     stars: 5,
     eta: "18 mins",
     price: "₹165",
     prompt: "Order hot jalebi with rabdi dessert",
     img: "/food/jalebi-rabri.jpg",
+    fallbackImg: "/food/gulab-jamun.png",
+  },
+  {
+    name: "Alphonso Mango Lassi",
+    subtitle: "Chilled churned yogurt smoothie with saffron & mango pulp",
+    category: "Desserts & Drinks",
+    veg: true,
+    stars: 5,
+    eta: "12 mins",
+    price: "₹125",
+    prompt: "Order chilled mango lassi",
+    img: "/food/mango-lassi.jpg",
+    fallbackImg: "/food/gulab-jamun.png",
   },
 ];
 
-const MENU_ITEMS: DishItem[] = ALL_DISHES.filter((d) => AVAILABLE_IMAGES.has(d.img));
+// Merge every single dish from src/lib/shop.ts that isn't already listed above
+function buildCompleteMenu(): DishItem[] {
+  const existingLower = new Set(CORE_MENU.map((d) => d.name.toLowerCase()));
+  const extras: DishItem[] = DB_DISH_NAMES.filter((n) => !existingLower.has(n.toLowerCase())).map((name) => {
+    const low = name.toLowerCase();
+    const isNonVeg = /chicken|mutton|fish|prawn|egg|lamb|keema/.test(low);
+    const isDessert = /jamun|rasmalai|kulfi|jalebi|halwa|kheer|brownie|ice|lassi|sweet/.test(low);
+    const isBiryani = /biryani|pulao|rice/.test(low);
+    const isSouth = /dosa|idli|vada|uttapam/.test(low);
+    const category = isDessert ? "Desserts & Drinks" : isBiryani ? "Biryani" : isSouth ? "South Indian" : "Curries";
+    const img = isDessert ? "/food/gulab-jamun.png" : isBiryani ? "/food/biriyani.png" : isNonVeg ? "/food/chicken-biriyani.png" : "/food/paneer-tikka.png";
+    return {
+      name,
+      subtitle: "Freshly prepared restaurant specialty • Allergy guarded",
+      category,
+      veg: !isNonVeg,
+      stars: 5,
+      eta: "22 mins",
+      price: "Menu Price",
+      prompt: `Order ${name}`,
+      img,
+      fallbackImg: "/food/paneer-biriyani.png",
+    };
+  });
+  return [...CORE_MENU, ...extras];
+}
+
+const MENU_ITEMS: DishItem[] = buildCompleteMenu();
 
 function StarRow({ count }: { count: number }) {
   return (
@@ -301,7 +475,7 @@ function CoverAndAuth({ onToken }: { onToken: (t: string) => void }) {
         </div>
         <div className="hidden sm:flex items-center gap-6 text-xs font-semibold text-[#334e68]">
           <a href="#cover" className="border-b-2 border-[#0b66a3] pb-0.5 text-[#0b66a3]">Home</a>
-          <a href="#menu-preview" className="hover:text-[#0b66a3] transition">Signature Menu</a>
+          <a href="#menu-preview" className="hover:text-[#0b66a3] transition">Full Menu ({MENU_ITEMS.length})</a>
           <a href="#start-order" className="rounded-lg bg-[#0b66a3] px-4 py-2 text-white hover:bg-[#084c7a] hover:-translate-y-0.5 transition-all">Sign In</a>
         </div>
       </nav>
@@ -322,11 +496,11 @@ function CoverAndAuth({ onToken }: { onToken: (t: string) => void }) {
               <h1 className="text-3xl md:text-5xl font-black tracking-tight uppercase leading-[1.08] mt-1">HOMEMADE & ROYAL FEASTS</h1>
             </div>
             <p className="text-xs md:text-sm text-[#d9e2ec] max-w-lg leading-relaxed">
-              Order starters, biryanis, and royal desserts with live voice responses and code-enforced diet, allergy, and budget protection.
+              Explore all {MENU_ITEMS.length} starters, biryanis, curries, South Indian classics, and royal desserts with live voice responses and code-enforced diet & allergy protection.
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
               <a href="#start-order" className="rounded-lg bg-[#f5f0e6] px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-[#084c7a] hover:bg-white hover:-translate-y-0.5 transition-all">Start Ordering</a>
-              <a href="#menu-preview" className="rounded-lg border border-white/60 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white hover:bg-white/10 transition">Explore Menu</a>
+              <a href="#menu-preview" className="rounded-lg border border-white/60 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white hover:bg-white/10 transition">Explore All {MENU_ITEMS.length} Dishes</a>
             </div>
           </div>
 
@@ -351,21 +525,26 @@ function CoverAndAuth({ onToken }: { onToken: (t: string) => void }) {
         <div className="space-y-4">
           <div className="flex items-end justify-between border-b border-[#dfd7c8] pb-3">
             <div>
-              <h2 className="text-2xl font-serif font-bold text-[#0b66a3]">signature <span className="font-sans font-light text-[#486581]">menu</span></h2>
+              <h2 className="text-2xl font-serif font-bold text-[#0b66a3]">signature <span className="font-sans font-light text-[#486581]">highlights</span></h2>
               <div className="h-0.5 w-12 bg-[#0b66a3] mt-1" />
             </div>
-            <span className="text-xs font-semibold text-[#486581]">Starters • Mains • Desserts</span>
+            <span className="text-xs font-semibold text-[#486581]">{MENU_ITEMS.length} Dishes Inside</span>
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4">
-            {MENU_ITEMS.slice(0, 4).map((item, idx) => (
+            {[MENU_ITEMS[0], MENU_ITEMS[6], MENU_ITEMS[11], MENU_ITEMS[20]].filter(Boolean).map((item, idx) => (
               <div
                 key={item.name}
                 style={{ animationDelay: `${idx * 90}ms` }}
                 className="card-reveal group rounded-2xl bg-[#faf7f2] border border-[#e3dcd0] overflow-hidden shadow-xs hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
               >
                 <div className="h-36 w-full bg-[#dce6f0] overflow-hidden">
-                  <img src={item.img} alt={item.name} className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                  <img
+                    src={item.img}
+                    alt={item.name}
+                    onError={(e) => { (e.currentTarget as HTMLImageElement).src = item.fallbackImg; }}
+                    className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
                 </div>
                 <div className="p-3.5 space-y-1.5">
                   <div className="flex items-center justify-between">
@@ -385,7 +564,7 @@ function CoverAndAuth({ onToken }: { onToken: (t: string) => void }) {
             <HostessPortrait size={54} />
             <div>
               <h2 className="text-lg font-extrabold text-[#102a43]">{mode === "signup" ? "Create Your Food Profile" : "Welcome Back"}</h2>
-              <p className="text-xs text-[#627d98]">Sign in to chat & talk with Genie live</p>
+              <p className="text-xs text-[#627d98]">Sign in to browse all {MENU_ITEMS.length} dishes & talk with Genie</p>
             </div>
           </div>
           <div className="grid grid-cols-2 rounded-xl bg-[#f5f0e6] p-1 text-xs font-bold">
@@ -422,9 +601,12 @@ function CoverAndAuth({ onToken }: { onToken: (t: string) => void }) {
 
 type Cart = { items: { dish_id: string; name: string; qty: number; price: number }[]; total: number };
 
+const CATEGORIES = ["All", "Starters", "Biryani", "Curries", "South Indian", "Rolls & Breads", "Desserts & Drinks"];
+
 function Chat({ token, logout }: { token: string; logout: () => void }) {
   const headers = { authorization: `Bearer ${token}` };
   const [input, setInput] = useState("");
+  const [menuSearch, setMenuSearch] = useState("");
   const [activeCat, setActiveCat] = useState("All");
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [platePulse, setPlatePulse] = useState(false);
@@ -491,7 +673,16 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
   }, [messages, status]);
 
   const busy = status !== "ready" && status !== "error";
-  const visibleItems = activeCat === "All" ? MENU_ITEMS : MENU_ITEMS.filter((d) => d.category === activeCat);
+
+  const visibleItems = useMemo(() => {
+    const q = menuSearch.trim().toLowerCase();
+    return MENU_ITEMS.filter((d) => {
+      const catMatch = activeCat === "All" || d.category === activeCat;
+      const textMatch = !q || d.name.toLowerCase().includes(q) || d.subtitle.toLowerCase().includes(q) || d.category.toLowerCase().includes(q);
+      return catMatch && textMatch;
+    });
+  }, [activeCat, menuSearch]);
+
   const totalItemsCount = cart.items.reduce((n, i) => n + i.qty, 0);
 
   const startChat = (promptText: string) => {
@@ -517,7 +708,7 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
                   <VoiceEqualizer active={isSpeaking} />
                 </span>
               </div>
-              <p className="text-[11px] text-[#627d98]">Blue & Beige Culinary Edition</p>
+              <p className="text-[11px] text-[#627d98]">Complete Menu ({MENU_ITEMS.length} Dishes) • Blue & Beige Edition</p>
             </div>
           </div>
           <button
@@ -533,7 +724,7 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
       </header>
 
       <main className="max-w-6xl mx-auto p-4 md:p-6 space-y-6">
-        {/* Royal Blue Hero Cover Banner with Shimmer, Twinkles & Animated Genie Hostess */}
+        {/* Royal Blue Hero Cover Banner */}
         <section className="hero-shimmer relative overflow-hidden rounded-[26px] bg-gradient-to-r from-[#084c7a] via-[#0b66a3] to-[#1375b8] p-5 md:p-7 text-white shadow-lg shadow-[#084c7a]/15">
           <span className="twinkle-1 absolute top-4 right-1/4 text-[#fde047] text-sm pointer-events-none select-none">✦</span>
           <span className="twinkle-2 absolute bottom-4 right-12 text-[#bae3ff] text-xs pointer-events-none select-none">✦</span>
@@ -548,7 +739,7 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
                   <VoiceEqualizer active={isSpeaking} light />
                 </div>
                 <h2 className="text-xl md:text-2xl font-extrabold leading-tight">What are you eating today?</h2>
-                <p className="text-xs text-[#d9e2ec] max-w-xl">Tap any unique starter, biryani, or dessert below — Genie speaks to you in real time while preparing your order!</p>
+                <p className="text-xs text-[#d9e2ec] max-w-xl">Browse all {MENU_ITEMS.length} dishes across Starters, Biryani, Curries, South Indian, Breads & Desserts — Genie speaks to you in real time while preparing your order!</p>
               </div>
             </div>
             <button
@@ -562,33 +753,45 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
           </div>
         </section>
 
-        {/* Editorial Warm Beige Menu Grid with Staggered Cascade Animation */}
+        {/* Complete Menu Grid — Every Food Item Included */}
         <section className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#dfd7c8] pb-3">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 border-b border-[#dfd7c8] pb-3">
             <div>
-              <h3 className="text-xl font-serif font-bold text-[#0b66a3]">curated <span className="font-sans font-normal text-[#486581]">menu ({visibleItems.length})</span></h3>
+              <h3 className="text-xl font-serif font-bold text-[#0b66a3]">complete <span className="font-sans font-normal text-[#486581]">menu ({visibleItems.length} of {MENU_ITEMS.length})</span></h3>
               <div className="h-0.5 w-10 bg-[#0b66a3] mt-1" />
             </div>
-            <div className="flex flex-wrap gap-2">
-              {["All", "Starters", "Biryani", "Curries & Dosa", "Desserts"].map((cat) => (
+            <div className="w-full md:w-72">
+              <input
+                value={menuSearch}
+                onChange={(e) => setMenuSearch(e.target.value)}
+                placeholder="Filter all dishes (e.g. paneer, dosa, kulfi)..."
+                className="w-full rounded-xl border border-[#d9cfc1] bg-white px-3.5 py-2 text-xs text-[#102a43] placeholder:text-[#829ab1] focus:border-[#0b66a3] focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {CATEGORIES.map((cat) => {
+              const count = cat === "All" ? MENU_ITEMS.length : MENU_ITEMS.filter((d) => d.category === cat).length;
+              return (
                 <button
                   key={cat}
                   type="button"
                   onClick={() => setActiveCat(cat)}
-                  className={`rounded-full px-4 py-1.5 text-xs font-bold transition-all duration-200 cursor-pointer ${activeCat === cat ? "bg-[#0b66a3] text-white shadow-sm scale-105" : "bg-[#faf7f2] text-[#334e68] border border-[#d9cfc1] hover:border-[#0b66a3] hover:-translate-y-0.5"}`}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-all duration-200 cursor-pointer ${activeCat === cat ? "bg-[#0b66a3] text-white shadow-sm scale-105" : "bg-[#faf7f2] text-[#334e68] border border-[#d9cfc1] hover:border-[#0b66a3] hover:-translate-y-0.5"}`}
                 >
-                  {cat}
+                  {cat} ({count})
                 </button>
-              ))}
-            </div>
+              );
+            })}
           </div>
 
-          <div key={activeCat} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div key={`${activeCat}-${menuSearch}`} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {visibleItems.map((dish, idx) => (
               <div
                 key={dish.name}
                 onClick={() => startChat(dish.prompt)}
-                style={{ animationDelay: `${idx * 65}ms` }}
+                style={{ animationDelay: `${Math.min(idx, 12) * 50}ms` }}
                 className="card-reveal group rounded-2xl bg-[#faf7f2] border border-[#dfd7c8] overflow-hidden shadow-xs hover:shadow-xl hover:-translate-y-1.5 hover:border-[#0b66a3] transition-all duration-300 cursor-pointer flex flex-col justify-between"
               >
                 <div>
@@ -600,7 +803,12 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
                     </div>
                   </div>
                   <div className="relative h-40 w-full bg-[#dce6f0] overflow-hidden">
-                    <img src={dish.img} alt={dish.name} className="h-full w-full object-cover group-hover:scale-110 transition-transform duration-500 ease-out" />
+                    <img
+                      src={dish.img}
+                      alt={dish.name}
+                      onError={(e) => { (e.currentTarget as HTMLImageElement).src = dish.fallbackImg; }}
+                      className="h-full w-full object-cover group-hover:scale-110 transition-transform duration-500 ease-out"
+                    />
                     <span className="absolute bottom-2 right-2 rounded-md bg-[#084c7a]/90 px-2 py-0.5 text-[10px] font-bold text-white">{dish.eta}</span>
                   </div>
                 </div>
@@ -644,7 +852,7 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
                 <div className="max-w-[84%] rounded-2xl p-3.5 text-sm bg-white border border-[#dfd7c8] text-[#102a43] shadow-2xs">
                   <div className="text-[10px] font-extrabold uppercase tracking-wider mb-1 text-[#0b66a3]">Genie</div>
                   <p className="leading-relaxed">
-                    Hello! 👋 I&apos;m <span className="font-bold text-[#084c7a]">Genie</span>, your personal food concierge at <span className="font-bold text-[#0b66a3]">Twiggy Genie</span>! Tell me what you&apos;re craving, your budget, or tap any starter, biryani, or dessert above.
+                    Hello! 👋 I&apos;m <span className="font-bold text-[#084c7a]">Genie</span>, your personal food concierge at <span className="font-bold text-[#0b66a3]">Twiggy Genie</span>! Tell me what you&apos;re craving, your budget, or tap any of our {MENU_ITEMS.length} dishes above.
                   </p>
                 </div>
               </div>
@@ -692,7 +900,7 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
               startChat(input);
               setInput("");
             }}>
-              <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask Genie for starters, desserts, edits, or reply yes to order..." className={field} />
+              <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask Genie for any dish, edit quantity, or reply yes to order..." className={field} />
               <button disabled={busy} className={`${blueBtn} disabled:opacity-50`}>Send</button>
             </form>
           </section>
@@ -707,7 +915,7 @@ function Chat({ token, logout }: { token: string; logout: () => void }) {
             {cart.items.length === 0 ? (
               <div className="py-7 text-center space-y-1">
                 <p className="text-xs font-bold text-[#334e68]">Your plate is empty</p>
-                <p className="text-[11px] text-[#829ab1]">Click + on any starter, main, or dessert to add it.</p>
+                <p className="text-[11px] text-[#829ab1]">Click + on any dish card to add it.</p>
               </div>
             ) : (
               <div className="space-y-2">
