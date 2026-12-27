@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
-@keyframes floatSlow {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-4px); }
+@keyframes genieFloat {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(1.5deg); }
 }
 
-.animate-float {
-  animation: floatSlow 3.5s ease-in-out infinite;
+.genie-float {
+  animation: genieFloat 3.6s ease-in-out infinite;
 }
 
 body {
-  background: radial-gradient(circle at top left, #fff1eb 0%, #fdf8f4 45%, #f4faf7 100%);
-  color: #231815;
+  background: #faf5f0;
+  color: #181311;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
