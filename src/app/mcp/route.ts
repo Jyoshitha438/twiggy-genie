@@ -26,15 +26,15 @@ async function handle(req: Request) {
       inputSchema: z.object({
         cuisine: z.string().optional(), min_rating: z.number().optional(),
         max_price: z.number().optional(), max_eta_minutes: z.number().optional(),
-        veg_only: z.boolean().optional(),
+        veg_only: z.boolean().optional(), dish: z.string().optional(),
       }),
       outputSchema: z.object({ restaurants: z.array(z.object({
-        id: z.string(), name: z.string(), cuisine: z.string(),
+        id: z.string(), name: z.string(), cuisine: z.string(), matching_dishes: z.array(z.object({ id: z.string(), name: z.string(), price: z.number(), spice_level: z.number() })),
         rating: z.number(), eta_minutes: z.number(),
       })) }),
     }, async (a) => reply({ restaurants: await shop.searchRestaurants(user, {
       cuisine: a.cuisine, minRating: a.min_rating, maxPrice: a.max_price,
-      maxEta: a.max_eta_minutes, vegOnly: a.veg_only,
+      maxEta: a.max_eta_minutes, vegOnly: a.veg_only, dish: a.dish,
     }) }));
 
     server.registerTool("get_menu", {

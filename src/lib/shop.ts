@@ -31,7 +31,7 @@ function travelMinutes(user: Row, r: Row) {
 
 export async function searchRestaurants(user: Row, f: {
   cuisine?: string; minRating?: number; maxPrice?: number;
-  maxEta?: number; vegOnly?: boolean;
+  maxEta?: number; vegOnly?: boolean; dish?: string;
 }) {
   const sql = db();
   const restaurants = await sql`select * from restaurants
@@ -44,13 +44,13 @@ export async function searchRestaurants(user: Row, f: {
     if (f.minRating && r.rating < f.minRating) return [];
     const ok = dishes.filter((d) => d.restaurant_id === r.id &&
       !blockReason(d, user) &&
-      (!f.vegOnly || d.veg_type === "veg") &&
+      (!f.vegOnly || d.veg_type === "veg") && (!f.dish || d.name.toLowerCase().includes(f.dish.toLowerCase())) &&
       (!f.maxPrice || d.price <= f.maxPrice));
     if (!ok.length) return [];
     const eta = Math.min(...ok.map((d) => d.prep_minutes)) + travelMinutes(user, r);
     if (f.maxEta && eta > f.maxEta) return [];
     // description is never returned: it may hold prompt injections
-    return [{ id: r.id, name: r.name, cuisine: r.cuisine, rating: r.rating, eta_minutes: eta }];
+    return [{ id: r.id, name: r.name, cuisine: r.cuisine, rating: r.rating, eta_minutes: eta, matching_dishes: ok.sort((a, b) => b.spice_level - a.spice_level).slice(0, 3).map((d) => ({ id: d.id, name: d.name, price: d.price, spice_level: d.spice_level })) }];
   }).sort((a, b) => b.rating - a.rating).slice(0, 10);
 }
 
