@@ -94,7 +94,7 @@ const MENU_SHOWCASE: DishItem[] = [
     eta: "22 mins",
     price: "₹280",
     prompt: "Find me paneer dum biryani under Rs 300",
-    img: "/food/paneer-biryani.jpg",
+    img: "/food/paneer biriyani.png",
   },
   {
     name: "Chargrilled Paneer Tikka",
@@ -105,7 +105,7 @@ const MENU_SHOWCASE: DishItem[] = [
     eta: "20 mins",
     price: "₹240",
     prompt: "Order smoky paneer tikka",
-    img: "/food/paneer-tikka.jpg",
+    img: "/food/paneer tikka.png",
   },
   {
     name: "Hyderabadi Chicken Biryani",
@@ -116,7 +116,7 @@ const MENU_SHOWCASE: DishItem[] = [
     eta: "28 mins",
     price: "₹290",
     prompt: "Find me spicy chicken biryani",
-    img: "/food/chicken-biryani.jpg",
+    img: "/food/chicken biriyani.png",
   },
   {
     name: "Royal Handi Dum Biryani",
@@ -127,7 +127,7 @@ const MENU_SHOWCASE: DishItem[] = [
     eta: "30 mins",
     price: "₹320",
     prompt: "Order royal chicken dum biryani",
-    img: "/food/dum-biryani.jpg",
+    img: "/food/biriyani.png",
   },
   {
     name: "Nalli Mutton Biryani",
@@ -138,7 +138,7 @@ const MENU_SHOWCASE: DishItem[] = [
     eta: "32 mins",
     price: "₹380",
     prompt: "Search for mutton biryani",
-    img: "/food/mutton-biryani.jpg",
+    img: "/food/mutton biriyani.png",
   },
   {
     name: "Creamy Shawarma Roll",
@@ -149,7 +149,7 @@ const MENU_SHOWCASE: DishItem[] = [
     eta: "18 mins",
     price: "₹180",
     prompt: "Get me a chicken shawarma roll",
-    img: "/food/shawarma-roll.jpg",
+    img: "/food/shawarma.png",
   },
   {
     name: "Warm Gulab Jamun",
@@ -160,7 +160,7 @@ const MENU_SHOWCASE: DishItem[] = [
     eta: "15 mins",
     price: "₹140",
     prompt: "I want warm gulab jamun for dessert",
-    img: "/food/gulab-jamun.jpg",
+    img: "/food/gulab jamun.png",
   },
 ];
 
